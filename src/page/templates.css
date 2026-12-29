@@ -1927,8 +1927,9 @@ footer {
   right: 5px;
   transform: rotate(12deg);
 }
+/* The column of this template, without the seal and its space on both sides. */
 .market .person:has(.seal) h1 {
-  max-width: calc(100cqw - 330px);
+  max-width: calc(min(86cqw, 930px) - 240px);
 }
 .market .net {
   margin: 10px 0 0;
