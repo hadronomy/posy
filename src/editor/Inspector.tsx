@@ -2,15 +2,28 @@
 
 import { Menu } from "@base-ui/react/menu"
 import { Tabs } from "@base-ui/react/tabs"
-import { ArrowLeft, Check, ChevronRight, Eye, EyeOff, Globe, PenLine, Plus, Trash2, UserRound } from "lucide-react"
+import {
+  ArrowLeft02Icon,
+  ArrowRight01Icon,
+  Delete02Icon,
+  Globe02Icon,
+  PencilEdit02Icon,
+  PlusSignIcon,
+  Tick02Icon,
+  UserIcon,
+  ViewIcon,
+  ViewOffSlashIcon,
+} from "@hugeicons/core-free-icons"
 import { useEffect, useRef } from "react"
 
+import { Glyph } from "@/page/Glyph"
 import { imageUrl } from "@/page/images"
 import { networkIds, networks, type Block, type ListBlock, type Page } from "@/page/schema"
 import { templateIds, templates } from "@/page/templates"
 
 import { Field, ImageField, Options, PictureEditor, Tool } from "./controls"
 import { blockSpecs, itemSpecs, summary, type FieldSpec } from "./fields"
+import { Morph } from "./Morph"
 import type { Problem } from "./problem"
 import { SortableList, SortableRow } from "./SortableList"
 
@@ -102,7 +115,7 @@ function Items({
                   {item.title || "Sin título"}
                   {(item.hidden || wrong) && <small>{wrong ? problem.message : "Oculto"}</small>}
                 </span>
-                <ChevronRight />
+                <Glyph icon={ArrowRight01Icon} />
               </button>
               {expanded && (
                 <div className="itemFields">
@@ -124,7 +137,7 @@ function Items({
                         put(items.map((each) => (each.id === item.id ? { ...each, hidden: !each.hidden } : each)))
                       }
                     >
-                      {item.hidden ? <EyeOff /> : <Eye />}
+                      <Morph icon={item.hidden ? ViewOffSlashIcon : ViewIcon} />
                     </Tool>
                     <span className="stretch" />
                     <button
@@ -136,7 +149,7 @@ function Items({
                         removed(item.title ? `«${item.title}» eliminado` : "Elemento eliminado")
                       }}
                     >
-                      <Trash2 />
+                      <Glyph icon={Delete02Icon} />
                       Eliminar
                     </button>
                   </div>
@@ -147,7 +160,7 @@ function Items({
         })}
       </SortableList>
       <button type="button" className="addButton" onClick={add}>
-        <Plus />
+        <Glyph icon={PlusSignIcon} />
         {spec.add}
       </button>
     </>
@@ -158,15 +171,15 @@ function AddBlock({ add }: { add: (block: Block) => void }) {
   return (
     <Menu.Root modal={false}>
       <Menu.Trigger className="addButton">
-        <Plus />
+        <Glyph icon={PlusSignIcon} />
         Añadir bloque
       </Menu.Trigger>
       <Menu.Portal>
         <Menu.Positioner className="menuPosition" sideOffset={6} align="start">
           <Menu.Popup className="menu">
-            {Object.values(blockSpecs).map(({ name, about, icon: Icon, blank }) => (
+            {Object.values(blockSpecs).map(({ name, about, icon, blank }) => (
               <Menu.Item key={name} className="menuItem" onClick={() => add(blank())}>
-                <Icon />
+                <Glyph icon={icon} />
                 <span>
                   {name}
                   <small>{about}</small>
@@ -185,20 +198,20 @@ function Home({ page, open, change }: InspectorProps) {
   return (
     <>
       <button type="button" className="identity" onClick={() => open("profile")}>
-        {page.picture.image ? <img alt="" src={imageUrl(page.picture.image, 640)} /> : <UserRound />}
+        {page.picture.image ? <img alt="" src={imageUrl(page.picture.image, 640)} /> : <Glyph icon={UserIcon} />}
         <span>
           {page.name || "Sin nombre"}
           <small>{page.location || "Editar perfil"}</small>
         </span>
-        <PenLine />
+        <Glyph icon={PencilEdit02Icon} />
       </button>
       <button type="button" className="outlineItem" onClick={() => open("social")}>
-        <Globe />
+        <Glyph icon={Globe02Icon} />
         <span>
           Redes sociales
           <small>{count === 0 ? "Ninguna" : count === 1 ? "1 red" : `${count} redes`}</small>
         </span>
-        <ChevronRight />
+        <Glyph icon={ArrowRight01Icon} />
       </button>
       <h3>Bloques</h3>
       <SortableList
@@ -207,16 +220,16 @@ function Home({ page, open, change }: InspectorProps) {
         onOrder={(blocks) => change({ ...page, blocks })}
       >
         {page.blocks.map((block) => {
-          const { icon: Icon, name } = blockSpecs[block.type]
+          const { icon, name } = blockSpecs[block.type]
           return (
             <SortableRow key={block.id} id={block.id} name={`${name}: ${summary(block)}`}>
               <button type="button" className="openItem" onClick={() => open(block.id)}>
-                <Icon />
+                <Glyph icon={icon} />
                 <span className={block.hidden ? "muted" : undefined}>
                   {name}
                   <small>{block.hidden ? "Oculto" : summary(block) || "Vacío"}</small>
                 </span>
-                <ChevronRight />
+                <Glyph icon={ArrowRight01Icon} />
               </button>
             </SortableRow>
           )
@@ -248,7 +261,7 @@ function Design({ page, change }: InspectorProps) {
             <img alt="" src={imageUrl(templates[id].variants[0].art, 640)} />
             <span>
               {templates[id].name}
-              {id === page.template && <Check />}
+              {id === page.template && <Glyph icon={Tick02Icon} />}
             </span>
             <small>{templates[id].use}</small>
           </button>
@@ -269,7 +282,7 @@ function Design({ page, change }: InspectorProps) {
               ))}
             </span>
             {name}
-            {index === page.variant && <Check />}
+            {index === page.variant && <Glyph icon={Tick02Icon} />}
           </button>
         ))}
       </div>
@@ -320,12 +333,12 @@ function Profile({ page, change, open, problem }: InspectorProps) {
   return (
     <>
       <button type="button" className="outlineItem pictureItem" onClick={() => open("picture")}>
-        {page.picture.image ? <img alt="" src={imageUrl(page.picture.image, 640)} /> : <UserRound />}
+        {page.picture.image ? <img alt="" src={imageUrl(page.picture.image, 640)} /> : <Glyph icon={UserIcon} />}
         <span>
           Foto de perfil
           <small>{page.picture.image ? "Cambiar o encuadrar" : "Añadir una foto o un logo"}</small>
         </span>
-        <ChevronRight />
+        <Glyph icon={ArrowRight01Icon} />
       </button>
       {field("name", "Nombre")}
       {field("bio", "Biografía", { kind: "long" })}
@@ -377,7 +390,7 @@ function BlockPanel({ block, ...props }: InspectorProps & { block: Block }) {
       {"items" in block && <Items {...{ block, item, problem, open, replace, removed }} />}
       <div className="blockActions">
         <button type="button" className="softButton" onClick={() => replace({ ...block, hidden: !block.hidden })}>
-          {block.hidden ? <Eye /> : <EyeOff />}
+          <Morph icon={block.hidden ? ViewIcon : ViewOffSlashIcon} />
           {block.hidden ? "Mostrar bloque" : "Ocultar bloque"}
         </button>
         <button
@@ -389,7 +402,7 @@ function BlockPanel({ block, ...props }: InspectorProps & { block: Block }) {
             removed(`${blockSpecs[block.type].name}: bloque eliminado`)
           }}
         >
-          <Trash2 />
+          <Glyph icon={Delete02Icon} />
           Eliminar
         </button>
       </div>
@@ -435,7 +448,7 @@ export function Inspector(props: InspectorProps) {
             <>
               <div className="sectionTitle">
                 <Tool label="Volver" onClick={() => open(view === "picture" ? "profile" : "home")}>
-                  <ArrowLeft />
+                  <Glyph icon={ArrowLeft02Icon} />
                 </Tool>
                 <h2>{block ? blockSpecs[block.type].name : titles[view]}</h2>
               </div>

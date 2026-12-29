@@ -68,6 +68,29 @@ test("a product and an activity open their details on a phone", async ({ app, pa
   await expect(page.getByRole("dialog").getByText("18 de junio · 20:15")).toBeVisible()
 })
 
+test("an emoji is a picture, and its film plays one time", async ({ app, page }) => {
+  await app.put({ ...examples.shop.page, bio: "Todo natural 🦋 y con cariño ✨" })
+  await page.goto("/")
+  const bio = page.locator(".bio")
+  const butterfly = bio.getByAltText("🦋")
+  await expect.poll(() => butterfly.evaluate((picture: HTMLImageElement) => picture.naturalWidth)).toBe(128)
+  await expect(bio.getByAltText("✨")).toBeVisible()
+  await expect(bio.locator(".rolling")).toHaveCount(1)
+  await expect(bio.locator(".rolling")).toHaveCount(0, { timeout: 12_000 })
+})
+
+test("nothing moves for a person who asks for less motion", async ({ app, page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  const films: string[] = []
+  page.on("request", (request) => request.url().endsWith(".avif") && films.push(request.url()))
+  await app.put({ ...examples.shop.page, bio: "Todo natural 🦋" })
+  await page.goto("/")
+  await page.getByAltText("🦋").hover()
+  await page.waitForTimeout(1000)
+  expect(films).toEqual([])
+  await expect(page.locator("[data-play]")).toHaveCount(0)
+})
+
 for (const template of templateIds)
   test(`${template} leaves no gap around the picture of a featured block`, async ({ app, page }) => {
     const [first] = structuredClone(examples.shop.page).blocks

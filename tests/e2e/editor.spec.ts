@@ -30,6 +30,8 @@ test("a change shows at once, and a visitor sees it after the publish", async ({
   await page.getByRole("button", { name: "Deshacer" }).click()
   await expect(page.locator("#stage h1")).toHaveText("Alex Rivera")
   await page.getByRole("button", { name: "Rehacer" }).click()
+  await page.getByLabel("Nombre").fill("María Sol 🌻")
+  await expect(page.locator("#stage h1").getByAltText("🌻")).toBeVisible()
 
   await page.getByRole("tab", { name: "Diseño" }).click()
   await page.getByRole("button", { name: /^Mercado/ }).click()

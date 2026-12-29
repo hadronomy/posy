@@ -3,13 +3,15 @@
 import { Dialog } from "@base-ui/react/dialog"
 import { Drawer } from "@base-ui/react/drawer"
 import useEmblaCarousel from "embla-carousel-react"
-import { ArrowLeft, ChevronLeft, ChevronRight, Clock3, Mail, MapPin, X } from "lucide-react"
 import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react"
 
 import type { Popup } from "./Blocks"
 import { imageSources } from "./images"
+import { Icon } from "./marks"
 import type { ImageRef, Page } from "./schema"
 import type { Words } from "./words"
+
+import { Text } from "./Text"
 
 interface Photo {
   readonly id: string
@@ -108,19 +110,23 @@ function Gallery({
       </div>
       <div className="captionBar">
         <div aria-live="polite" aria-atomic="true">
-          <Title>{photo?.title}</Title>
-          {photo?.detail && <p>{photo.detail}</p>}
+          <Title>{photo && <Text>{photo.title}</Text>}</Title>
+          {photo?.detail && (
+            <p>
+              <Text>{photo.detail}</Text>
+            </p>
+          )}
         </div>
         {photos.length > 1 && (
           <div className="pager">
             <button type="button" aria-label={word.previous} onClick={() => carousel?.scrollPrev(still)}>
-              <ChevronLeft />
+              <Icon name="previous" />
             </button>
             <span>
               {at + 1} / {photos.length}
             </span>
             <button type="button" aria-label={word.next} onClick={() => carousel?.scrollNext(still)}>
-              <ChevronRight />
+              <Icon name="next" />
             </button>
           </div>
         )}
@@ -144,12 +150,22 @@ function Content({ popup, page, word, UI }: { popup: Popup; page: Page; word: Wo
       <>
         <img className="productShot" alt="" {...imageSources(image, "440px")} />
         <div className="popupCopy">
-          <UI.Title>{title}</UI.Title>
-          {price && <p className="price">{price}</p>}
-          {text && <p>{text}</p>}
+          <UI.Title>
+            <Text>{title}</Text>
+          </UI.Title>
+          {price && (
+            <p className="price">
+              <Text>{price}</Text>
+            </p>
+          )}
+          {text && (
+            <p>
+              <Text>{text}</Text>
+            </p>
+          )}
           {page.email && (
             <a className="response" href={`mailto:${page.email}?subject=${encodeURIComponent(word.about(title))}`}>
-              <Mail />
+              <Icon name="email" />
               {word.ask}
             </a>
           )}
@@ -161,19 +177,25 @@ function Content({ popup, page, word, UI }: { popup: Popup; page: Page; word: Wo
   return (
     <div className="popupCopy programme">
       <p className="when">
-        <Clock3 />
-        {popup.date ? `${popup.date} · ${time}` : time}
+        <Icon name="time" />
+        <Text>{popup.date ? `${popup.date} · ${time}` : time}</Text>
       </p>
-      <UI.Title>{title}</UI.Title>
+      <UI.Title>
+        <Text>{title}</Text>
+      </UI.Title>
       {place && (
         <p className="where">
-          <MapPin />
-          {place}
+          <Icon name="place" />
+          <Text>{place}</Text>
         </p>
       )}
-      {text && <p>{text}</p>}
+      {text && (
+        <p>
+          <Text>{text}</Text>
+        </p>
+      )}
       <UI.Close className="response">
-        <ArrowLeft />
+        <Icon name="back" />
         {word.back}
       </UI.Close>
     </div>
@@ -215,7 +237,7 @@ export function Viewer({
             >
               {narrow && <div className="grip" aria-hidden="true" />}
               <UI.Close aria-label={word.close} ref={dismiss} className="dismiss">
-                <X />
+                <Icon name="close" />
               </UI.Close>
               {narrow ? <Drawer.Content className="sheetBody">{body}</Drawer.Content> : body}
             </UI.Popup>

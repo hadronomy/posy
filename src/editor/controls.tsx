@@ -1,10 +1,18 @@
 "use client"
 
 import { Dialog } from "@base-ui/react/dialog"
-import { Camera, Check, ImagePlus, LoaderCircle, Trash2, X } from "lucide-react"
+import {
+  Camera01Icon,
+  Cancel01Icon,
+  Delete02Icon,
+  ImageAdd02Icon,
+  Loading03Icon,
+  Tick02Icon,
+} from "@hugeicons/core-free-icons"
 import { useId, useRef, useState, type ButtonHTMLAttributes, type KeyboardEvent, type PointerEvent } from "react"
 
 import { artworkIds, artworks } from "@/page/art"
+import { Glyph } from "@/page/Glyph"
 import { imageSources, imageUrl } from "@/page/images"
 import { framing } from "@/page/PageView"
 import type { ImageRef, Page, Picture } from "@/page/schema"
@@ -159,12 +167,12 @@ export function ImageField({
       <Dialog.Root open={open} onOpenChange={setOpen}>
         <div className="imageField">
           <Dialog.Trigger className="imageButton">
-            {value ? <img src={imageUrl(value, 640)} alt="" /> : <ImagePlus />}
+            {value ? <img src={imageUrl(value, 640)} alt="" /> : <Glyph icon={ImageAdd02Icon} />}
             <span>{value ? "Cambiar imagen" : "Elegir imagen"}</span>
           </Dialog.Trigger>
           {clear && value && (
             <Tool label="Quitar imagen" onClick={clear}>
-              <Trash2 />
+              <Glyph icon={Delete02Icon} />
             </Tool>
           )}
         </div>
@@ -175,13 +183,13 @@ export function ImageField({
               <div className="libraryHead">
                 <Dialog.Title>Elige una imagen</Dialog.Title>
                 <Dialog.Close className="tool" aria-label="Cerrar">
-                  <X />
+                  <Glyph icon={Cancel01Icon} />
                 </Dialog.Close>
               </div>
               <div className="libraryBody">
                 {upload.input}
                 <button type="button" className="uploadTile" onClick={upload.choose} disabled={upload.busy}>
-                  {upload.busy ? <LoaderCircle className="turning" /> : <Camera />}
+                  {upload.busy ? <Glyph icon={Loading03Icon} className="turning" /> : <Glyph icon={Camera01Icon} />}
                   <span>
                     {upload.busy ? "Subiendo…" : "Subir una imagen"}
                     <small>JPG, PNG o WebP, hasta 25 MB</small>
@@ -202,7 +210,7 @@ export function ImageField({
                         {artworks[id].title}
                         <small>{artworks[id].artist}</small>
                       </span>
-                      {value === `art/${id}` && <Check />}
+                      {value === `art/${id}` && <Glyph icon={Tick02Icon} />}
                     </button>
                   ))}
                 </div>

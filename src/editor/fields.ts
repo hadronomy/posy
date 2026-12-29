@@ -1,14 +1,15 @@
 import {
-  CalendarClock,
-  FolderOpen,
-  Image,
-  LayoutGrid,
-  Link2,
-  type LucideIcon,
-  NotebookText,
-  PanelsTopLeft,
-  ShoppingBasket,
-} from "lucide-react"
+  Calendar03Icon,
+  DashboardSquare01Icon,
+  Folder02Icon,
+  GridViewIcon,
+  Image01Icon,
+  Link01Icon,
+  Note01Icon,
+  ShoppingBasket01Icon,
+} from "@hugeicons/core-free-icons"
+
+import type { IconShapes } from "@/page/Glyph"
 
 import { newId, type Block, type BlockType, type ListBlock } from "@/page/schema"
 
@@ -31,7 +32,7 @@ interface BlockSpec<Type extends BlockType> {
   readonly name: string
   /** What a person can do with it, in the menu that adds a block. */
   readonly about: string
-  readonly icon: LucideIcon
+  readonly icon: IconShapes
   readonly fields: ReadonlyArray<FieldSpec>
   readonly blank: () => Extract<Block, { type: Type }>
 }
@@ -40,7 +41,7 @@ export const blockSpecs: { readonly [Type in BlockType]: BlockSpec<Type> } = {
   feature: {
     name: "Destacado",
     about: "Una imagen grande con un título",
-    icon: Image,
+    icon: Image01Icon,
     fields: [
       title,
       description,
@@ -61,49 +62,49 @@ export const blockSpecs: { readonly [Type in BlockType]: BlockSpec<Type> } = {
   links: {
     name: "Enlaces",
     about: "Webs, teléfonos y correos",
-    icon: Link2,
+    icon: Link01Icon,
     fields: [heading],
     blank: () => ({ type: "links", id: newId(), heading: "Enlaces", items: [] }),
   },
   note: {
     name: "Nota",
     about: "Un aviso corto o un horario",
-    icon: NotebookText,
+    icon: Note01Icon,
     fields: [{ key: "text", label: "Texto", kind: "long" }],
     blank: () => ({ type: "note", id: newId(), text: "Escribe aquí tu nota." }),
   },
   products: {
     name: "Productos",
     about: "Artículos con foto y precio",
-    icon: ShoppingBasket,
+    icon: ShoppingBasket01Icon,
     fields: [heading],
     blank: () => ({ type: "products", id: newId(), heading: "Productos", items: [] }),
   },
   gallery: {
     name: "Galería",
     about: "Fotos, vídeos y música",
-    icon: LayoutGrid,
+    icon: GridViewIcon,
     fields: [heading],
     blank: () => ({ type: "gallery", id: newId(), heading: "Galería", items: [] }),
   },
   projects: {
     name: "Proyectos",
     about: "Una lista con miniaturas",
-    icon: FolderOpen,
+    icon: Folder02Icon,
     fields: [heading],
     blank: () => ({ type: "projects", id: newId(), heading: "Proyectos", items: [] }),
   },
   programme: {
     name: "Programa",
     about: "Actividades con hora y lugar",
-    icon: CalendarClock,
+    icon: Calendar03Icon,
     fields: [heading, { key: "date", label: "Fecha", kind: "text", placeholder: "18 de junio" }],
     blank: () => ({ type: "programme", id: newId(), heading: "Programa", date: "", items: [] }),
   },
   cards: {
     name: "Tarjetas",
     about: "Dos enlaces con descripción",
-    icon: PanelsTopLeft,
+    icon: DashboardSquare01Icon,
     fields: [],
     blank: () => ({ type: "cards", id: newId(), items: [] }),
   },

@@ -77,4 +77,6 @@ bun run build && bunx playwright install chromium webkit && bun run e2e
 
 The code has the [MIT license](LICENSE). The fonts have the licenses in
 [`public/fonts/LICENSES.txt`](public/fonts/LICENSES.txt). The paintings are in the public domain, and
-[`src/page/art.ts`](src/page/art.ts) names each work and its museum.
+[`src/page/art.ts`](src/page/art.ts) names each work and its museum. The emoji are Microsoft Fluent Emoji, with the
+license in [`public/emoji/LICENSES.txt`](public/emoji/LICENSES.txt). The icons are the free set of
+[Hugeicons](https://hugeicons.com), with the MIT license.

@@ -5,6 +5,8 @@ import { imageSources } from "./images"
 import type { Block, BlockOf, ImageRef, Network } from "./schema"
 import type { TemplateId } from "./templates"
 
+import { Text } from "./Text"
+
 /** What a press on a block can open over the page. */
 export type Popup =
   | { readonly kind: "photo"; readonly id: string }
@@ -83,10 +85,16 @@ export function Feature({
         <Picture image={block.image} />
       </span>
       <span className="copy">
-        <span className="type">{block.title}</span>
-        {block.text && <span className="desc">{block.text}</span>}
+        <span className="type">
+          <Text>{block.title}</Text>
+        </span>
+        {block.text && (
+          <span className="desc">
+            <Text>{block.text}</Text>
+          </span>
+        )}
         <span className="jump">
-          {action ?? block.action}
+          <Text>{action ?? block.action}</Text>
           <Icon name={block.url ? "out" : "right"} />
         </span>
       </span>
@@ -120,7 +128,9 @@ export function Note({ block, context }: { block: BlockOf<"note">; context: Bloc
           <Sign template={context.template} />
         </svg>
       )}
-      <p>{block.text}</p>
+      <p>
+        <Text>{block.text}</Text>
+      </p>
     </aside>
   )
 }
@@ -142,10 +152,20 @@ export function Cards({ block, context }: { block: BlockOf<"cards">; context: Bl
               {network && <Icon name="out" />}
             </span>
             <span className="copy">
-              <span className="type">{item.title}</span>
-              {item.text && <span className="desc">{item.text}</span>}
+              <span className="type">
+                <Text>{item.title}</Text>
+              </span>
+              {item.text && (
+                <span className="desc">
+                  <Text>{item.text}</Text>
+                </span>
+              )}
             </span>
-            {item.detail && <small>{item.detail}</small>}
+            {item.detail && (
+              <small>
+                <Text>{item.detail}</Text>
+              </small>
+            )}
           </Link>
         )
       })}
@@ -177,7 +197,9 @@ function Heading({
           {String(index + 1).padStart(2, "0")}
         </span>
       )}
-      <span>{text}</span>
+      <span>
+        <Text>{text}</Text>
+      </span>
       {!plain && template === "index" && <sup aria-hidden="true">{total}</sup>}
     </h2>
   )
@@ -194,8 +216,14 @@ function Items({
     case "links":
       return visible(block.items).map((item) => (
         <Link key={item.id} url={item.url} className="row" data-item={item.id}>
-          <span>{item.title}</span>
-          {item.detail && <small>{item.detail}</small>}
+          <span>
+            <Text>{item.title}</Text>
+          </span>
+          {item.detail && (
+            <small>
+              <Text>{item.detail}</Text>
+            </small>
+          )}
           <LinkIcon url={item.url} />
         </Link>
       ))
@@ -211,8 +239,14 @@ function Items({
           <span className="thumb">
             <Picture image={item.image} sizes="100px" />
           </span>
-          <span>{item.title}</span>
-          {item.detail && <small>{item.detail}</small>}
+          <span>
+            <Text>{item.title}</Text>
+          </span>
+          {item.detail && (
+            <small>
+              <Text>{item.detail}</Text>
+            </small>
+          )}
           <Icon name="right" />
         </button>
       ))
@@ -225,9 +259,17 @@ function Items({
           data-item={item.id}
           onClick={(event) => context.open({ kind: "slot", item, date: block.date }, event.currentTarget)}
         >
-          <time>{item.time}</time>
-          <span>{item.title}</span>
-          {item.place && <small>{item.place}</small>}
+          <time>
+            <Text>{item.time}</Text>
+          </time>
+          <span>
+            <Text>{item.title}</Text>
+          </span>
+          {item.place && (
+            <small>
+              <Text>{item.place}</Text>
+            </small>
+          )}
           <Icon name="right" />
         </button>
       ))
@@ -245,8 +287,14 @@ function Items({
                 <Picture image={item.image} sizes="(max-width: 530px) 80px, 300px" />
               </span>
               <span className="itemline">
-                <span>{item.title}</span>
-                {item.price && <b>{item.price}</b>}
+                <span>
+                  <Text>{item.title}</Text>
+                </span>
+                {item.price && (
+                  <b>
+                    <Text>{item.price}</Text>
+                  </b>
+                )}
               </span>
             </button>
           ))}
@@ -269,7 +317,9 @@ function Items({
                   )}
                 </span>
                 <span className="line">
-                  <span className="type">{item.title}</span>
+                  <span className="type">
+                    <Text>{item.title}</Text>
+                  </span>
                   <Icon name="out" />
                 </span>
               </Link>
@@ -285,7 +335,9 @@ function Items({
                   <Picture image={item.image} />
                 </span>
                 <span className="line">
-                  <span className="caption">{item.title}</span>
+                  <span className="caption">
+                    <Text>{item.title}</Text>
+                  </span>
                   <Icon name="zoom" />
                 </span>
               </button>

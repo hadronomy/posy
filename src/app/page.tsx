@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next"
 import { notFound } from "next/navigation"
 import { cache } from "react"
 
+import { emojisOf } from "@/page/emoji"
 import { PageView } from "@/page/PageView"
 import { variantOf } from "@/page/templates"
 import { env } from "@/server/env"
@@ -52,5 +53,6 @@ export default async function Home() {
   const blocks = show(found.page.blocks).map((block) =>
     "items" in block ? ({ ...block, items: show<(typeof block.items)[number]>(block.items) } as typeof block) : block,
   )
-  return <PageView page={{ ...found.page, blocks }} />
+  const page = { ...found.page, blocks }
+  return <PageView page={page} emojis={emojisOf(page)} />
 }

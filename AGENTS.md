@@ -16,6 +16,9 @@
 - Each text that a person reads is Spanish. The words that a visitor reads are in `words.ts`, also in English.
 - A picture in `art.ts` must be in the public domain in the European Union: its author died more than 70 years ago
   (80 in Spain, if the author died before December 7, 1987).
+- Put each text of the page in `<Text>`, because that component gives an emoji its picture and its film.
+  `emoji-films.json` lists the files of `public/emoji/` with the seconds of each film, and a test compares them.
+- `motion.css` moves the paths of an icon by their order, so look at each icon again after an update of Hugeicons.
 - A hidden block must not reach the browser of a visitor.
 - Do not load anything from another server.
 

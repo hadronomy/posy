@@ -3,10 +3,13 @@
 import { useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react"
 
 import { Cards, Feature, Note, Picture as Print, Section, type BlockContext, type Popup } from "./Blocks"
+import type { Emojis } from "./emoji"
 import { imageSources } from "./images"
 import { Icon, NetworkIcon, Seal } from "./marks"
+import { useMotion } from "./motion"
 import { networkIds, networks, type Block, type Page, type Picture } from "./schema"
 import { variantOf, type Variant } from "./templates"
+import { EmojiContext, Text } from "./Text"
 import { Viewer } from "./Viewer"
 import { words } from "./words"
 
@@ -110,18 +113,24 @@ function Header({ page, children }: { page: Page; children?: ReactNode }) {
       <div className="person">
         <Portrait picture={page.picture} sky={sky} />
         <div>
-          <h1 className={page.name.length > 14 ? "long" : undefined}>{page.name}</h1>
+          <h1 className={page.name.length > 14 ? "long" : undefined}>
+            <Text>{page.name}</Text>
+          </h1>
           {page.location && (
             <p className="place">
               <Icon name="place" />
-              {page.location}
+              <Text>{page.location}</Text>
             </p>
           )}
         </div>
         {page.seal && page.email && <Seal text={page.seal} email={page.email} template={page.template} />}
       </div>
       <div className="about">
-        {page.bio && <p className="bio">{page.bio}</p>}
+        {page.bio && (
+          <p className="bio">
+            <Text>{page.bio}</Text>
+          </p>
+        )}
         <Social page={page} />
       </div>
       {children}
@@ -166,9 +175,12 @@ export function Canvas({
 }) {
   const variant = variantOf(page.template, page.variant)
   const plain = page.headings === "plain"
+  const view = useRef<HTMLDivElement>(null)
+  useMotion(view)
   return (
     <div
       id="view"
+      ref={view}
       className={plain ? `${page.template} plain` : page.template}
       data-framed={framed || undefined}
       lang={page.language}
@@ -199,10 +211,12 @@ export function Canvas({
 /** The page of a person, the same for a visitor and in the editor. */
 export function PageView({
   page,
+  emojis,
   framed,
   onSelect,
 }: {
   page: Page
+  emojis: Emojis
   framed?: boolean
   /** The editor gets the part under the pointer, and the page itself then does nothing. */
   onSelect?: (part: string, item: string | undefined) => void
@@ -247,53 +261,55 @@ export function PageView({
   }
 
   return (
-    <Canvas
-      page={page}
-      {...(framed && { framed })}
-      {...(onSelect && { onClickCapture: select })}
-      overlay={
-        <Viewer page={page} popup={popup} open={isOpen} close={() => setOpen(false)} trigger={trigger} word={word} />
-      }
-    >
-      {page.template === "market" && <div className="awning" aria-hidden="true" />}
-      {besideProfile && (
-        <div className="skytop">
-          <Header page={page} />
-          {draw(first)}
-          {draw(second)}
+    <EmojiContext value={emojis}>
+      <Canvas
+        page={page}
+        {...(framed && { framed })}
+        {...(onSelect && { onClickCapture: select })}
+        overlay={
+          <Viewer page={page} popup={popup} open={isOpen} close={() => setOpen(false)} trigger={trigger} word={word} />
+        }
+      >
+        {page.template === "market" && <div className="awning" aria-hidden="true" />}
+        {besideProfile && (
+          <div className="skytop">
+            <Header page={page} />
+            {draw(first)}
+            {draw(second)}
+          </div>
+        )}
+        {dateFirst && draw(first)}
+        {page.template === "bill" && (
+          <div className="billtop">
+            <Header page={page} />
+            <Cover page={page} sizes="40vw" />
+          </div>
+        )}
+        {page.template !== "bill" && !besideProfile && (
+          <Header page={page}>
+            {page.template === "index" && headings.length > 1 && (
+              <nav className="local" aria-label={word.sections}>
+                {headings.map((block) => (
+                  <a key={block.id} href={`#${block.id}`}>
+                    <Text>{block.heading}</Text>
+                    <Icon name="down" />
+                  </a>
+                ))}
+              </nav>
+            )}
+          </Header>
+        )}
+        {page.template === "inks" && <Cover page={page} sizes={wide} />}
+        <div className="flow">
+          {flow.map(draw)}
+          <footer>
+            <a className="back" href="#top">
+              {word.top}
+              <Icon name="up" />
+            </a>
+          </footer>
         </div>
-      )}
-      {dateFirst && draw(first)}
-      {page.template === "bill" && (
-        <div className="billtop">
-          <Header page={page} />
-          <Cover page={page} sizes="40vw" />
-        </div>
-      )}
-      {page.template !== "bill" && !besideProfile && (
-        <Header page={page}>
-          {page.template === "index" && headings.length > 1 && (
-            <nav className="local" aria-label={word.sections}>
-              {headings.map((block) => (
-                <a key={block.id} href={`#${block.id}`}>
-                  {block.heading}
-                  <Icon name="down" />
-                </a>
-              ))}
-            </nav>
-          )}
-        </Header>
-      )}
-      {page.template === "inks" && <Cover page={page} sizes={wide} />}
-      <div className="flow">
-        {flow.map(draw)}
-        <footer>
-          <a className="back" href="#top">
-            {word.top}
-            <Icon name="up" />
-          </a>
-        </footer>
-      </div>
-    </Canvas>
+      </Canvas>
+    </EmojiContext>
   )
 }

@@ -17,8 +17,10 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable"
 import { CSS } from "@dnd-kit/utilities"
-import { GripVertical } from "lucide-react"
+import { DragDropVerticalIcon } from "@hugeicons/core-free-icons"
 import { useId, type ReactNode } from "react"
+
+import { Glyph } from "@/page/Glyph"
 
 interface Entry {
   readonly id: string
@@ -42,7 +44,7 @@ export function SortableRow({ id, name, children }: { id: string; name: string; 
         {...listeners}
         aria-label={`Mover ${name}`}
       >
-        <GripVertical />
+        <Glyph icon={DragDropVerticalIcon} />
       </button>
       {children}
     </div>

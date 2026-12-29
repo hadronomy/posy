@@ -34,5 +34,6 @@ export default {
     },
     { source: "/art/:path*", headers: forever },
     { source: "/fonts/:path*", headers: forever },
+    { source: "/emoji/:path*", headers: forever },
   ],
 } satisfies NextConfig

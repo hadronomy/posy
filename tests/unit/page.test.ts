@@ -4,6 +4,8 @@ import { describe, expect, it } from "vitest"
 import { begin, step } from "@/editor/history"
 import { problemOf } from "@/editor/problem"
 import { artworkIds } from "@/page/art"
+import films from "@/page/emoji-films.json"
+import { emojisOf } from "@/page/emoji"
 import { examples } from "@/page/examples"
 import { imageUrl, widths } from "@/page/images"
 import { isLink, Page } from "@/page/schema"
@@ -73,5 +75,29 @@ describe("history", () => {
     expect(step(back, { type: "redo" }).value).toBe("b")
     expect(step(back, change("d")).future).toEqual([])
     expect(step(back, { type: "undo" })).toBe(back)
+  })
+})
+
+describe("emoji", () => {
+  const { page } = examples.shop
+  const of = (bio: string) => emojisOf({ ...page, bio, blocks: [] })
+
+  it("finds each emoji one time, also with a skin tone or with joined parts", () => {
+    const text = "Hola 👋🏽 familia 👩‍👩‍👧, con ❤️ y ❤️ en 🇪🇸"
+    expect(Object.keys(of(text))).toEqual(["👋🏽", "👩‍👩‍👧", "❤️", "🇪🇸"])
+  })
+  it("gives a film to 🦋 and a movement to ✨", () => {
+    const found = of("🦋✨")
+    expect(found["🦋"]?.film?.url).toBe("/emoji/1f98b.avif")
+    expect(found["✨"]).toEqual({ still: "/emoji/2728.webp", motion: "twinkle" })
+  })
+  it("keeps numbers and signs as characters", () => {
+    expect(of("+40 © 2026 ™ → ★")).toEqual({})
+  })
+  it("has a file for each picture and each film", () => {
+    const missing = Object.entries(films)
+      .flatMap(([code, seconds]) => [`${code}.webp`, ...(seconds ? [`${code}.avif`] : [])])
+      .filter((file) => !existsSync(`public/emoji/${file}`))
+    expect(missing).toEqual([])
   })
 })

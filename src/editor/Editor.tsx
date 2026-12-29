@@ -4,23 +4,25 @@ import { AlertDialog } from "@base-ui/react/alert-dialog"
 import { Drawer } from "@base-ui/react/drawer"
 import { Menu } from "@base-ui/react/menu"
 import {
-  Ellipsis,
-  ExternalLink,
-  Eye,
-  LoaderCircle,
-  LogOut,
-  Monitor,
-  PenLine,
-  Redo2,
-  RotateCcw,
-  Smartphone,
-  Sprout,
-  Undo2,
-} from "lucide-react"
-import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react"
+  ComputerIcon,
+  LinkSquare02Icon,
+  Loading03Icon,
+  Logout03Icon,
+  MoreHorizontalIcon,
+  PencilEdit02Icon,
+  Plant01Icon,
+  Redo03Icon,
+  RotateLeft01Icon,
+  SmartPhone01Icon,
+  Undo03Icon,
+  ViewIcon,
+} from "@hugeicons/core-free-icons"
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react"
 import { toast, Toaster } from "sonner"
 
+import { emojisOf } from "@/page/emoji"
 import { examples } from "@/page/examples"
+import { Glyph } from "@/page/Glyph"
 import { PageView } from "@/page/PageView"
 import type { Page } from "@/page/schema"
 import { useMedia } from "@/page/Viewer"
@@ -32,6 +34,7 @@ import { Tool } from "./controls"
 import { readDraft, writeDraft } from "./draft"
 import { useHistory } from "./history"
 import { Inspector } from "./Inspector"
+import { Morph } from "./Morph"
 import { problemOf, type Problem } from "./problem"
 
 /** What the editor asks before it drops the work of a person. */
@@ -60,6 +63,7 @@ export function Editor({ published, person }: { published: Published | null; per
   const [asking, setAsking] = useState(false)
   const [busy, setBusy] = useState(false)
   const sheetClose = useRef<HTMLButtonElement>(null)
+  const emojis = useMemo(() => emojisOf(page), [page])
   const changed = page !== (saved?.page ?? null)
 
   const restore = useEffectEvent(() => {
@@ -169,16 +173,16 @@ export function Editor({ published, person }: { published: Published | null; per
   const historyTools = (
     <>
       <Tool label="Deshacer" disabled={!canUndo} onClick={undo}>
-        <Undo2 />
+        <Glyph icon={Undo03Icon} />
       </Tool>
       <Tool label="Rehacer" disabled={!canRedo} onClick={redo}>
-        <Redo2 />
+        <Glyph icon={Redo03Icon} />
       </Tool>
     </>
   )
   const publishButton = (
     <button type="button" className="solid" disabled={!changed || busy} aria-busy={busy} onClick={() => publish()}>
-      {busy && <LoaderCircle className="turning" />}
+      {busy && <Glyph icon={Loading03Icon} className="turning" />}
       Publicar
     </button>
   )
@@ -188,17 +192,17 @@ export function Editor({ published, person }: { published: Published | null; per
       <div className="toolbar">
         <Menu.Root modal={false}>
           <Menu.Trigger className="tool" aria-label="Más opciones" title="Más opciones">
-            <Ellipsis />
+            <Glyph icon={MoreHorizontalIcon} />
           </Menu.Trigger>
           <Menu.Portal>
             <Menu.Positioner className="menuPosition" sideOffset={6} align="start">
               <Menu.Popup className="menu">
                 <Menu.LinkItem className="menuItem" href="/" target="_blank">
-                  <ExternalLink />
+                  <Glyph icon={LinkSquare02Icon} />
                   <span>Abrir la página publicada</span>
                 </Menu.LinkItem>
                 <Menu.Item className="menuItem" disabled={!changed} onClick={() => ask({ kind: "discard" })}>
-                  <RotateCcw />
+                  <Glyph icon={RotateLeft01Icon} />
                   <span>Descartar los cambios</span>
                 </Menu.Item>
                 <Menu.Separator className="menuLine" />
@@ -214,14 +218,14 @@ export function Editor({ published, person }: { published: Published | null; per
                         toast(`Ejemplo «${example.label}»`, { action: { label: "Deshacer", onClick: undo } })
                       }}
                     >
-                      <Sprout />
+                      <Glyph icon={Plant01Icon} />
                       <span>{example.label}</span>
                     </Menu.Item>
                   ))}
                 </Menu.Group>
                 <Menu.Separator className="menuLine" />
                 <Menu.Item className="menuItem" onClick={() => signOut()}>
-                  <LogOut />
+                  <Glyph icon={Logout03Icon} />
                   <span>
                     Cerrar sesión
                     <small>{person}</small>
@@ -240,7 +244,7 @@ export function Editor({ published, person }: { published: Published | null; per
             aria-pressed={phone}
             onClick={() => setPhone(!phone)}
           >
-            {phone ? <Monitor /> : <Smartphone />}
+            <Morph icon={phone ? ComputerIcon : SmartPhone01Icon} />
           </Tool>
         )}
         <button
@@ -251,7 +255,7 @@ export function Editor({ published, person }: { published: Published | null; per
             else setPreview(!preview)
           }}
         >
-          {narrow || preview ? <PenLine /> : <Eye />}
+          <Morph icon={narrow || preview ? PencilEdit02Icon : ViewIcon} />
           {narrow || preview ? "Editar" : "Probar"}
         </button>
         {publishButton}
@@ -261,6 +265,7 @@ export function Editor({ published, person }: { published: Published | null; per
         <div className={phone && !narrow ? "canvas phone" : "canvas"} data-sheet={(narrow && sheet) || undefined}>
           <PageView
             page={page}
+            emojis={emojis}
             framed
             {...(!preview && {
               onSelect: (part: string, item: string | undefined) => {
@@ -279,7 +284,7 @@ export function Editor({ published, person }: { published: Published | null; per
               <div className="grip" aria-hidden="true" />
               <div className="mobileTools">
                 <Drawer.Close className="tool" aria-label="Ver la página" ref={sheetClose}>
-                  <Eye />
+                  <Glyph icon={ViewIcon} />
                 </Drawer.Close>
                 <Drawer.Title>Editar página</Drawer.Title>
                 <span className="stretch" />

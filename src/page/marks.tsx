@@ -1,35 +1,54 @@
+import {
+  ArrowDown02Icon,
+  ArrowLeft01Icon,
+  ArrowLeft02Icon,
+  ArrowRight01Icon,
+  ArrowRight02Icon,
+  ArrowUp02Icon,
+  ArrowUpRight01Icon,
+  Call02Icon,
+  Cancel01Icon,
+  Location01Icon,
+  Mail01Icon,
+  SearchAddIcon,
+} from "@hugeicons/core-free-icons"
+
 import type { Network } from "./schema"
 import type { TemplateId } from "./templates"
 
+import { Glyph, type IconShapes } from "./Glyph"
 import { networkPaths } from "./network-paths"
 
-const strokes = {
-  out: "M5 19 19 5M6 5h13v13",
-  right: "M3 12h17m-7-7 7 7-7 7",
-  up: "M12 21V3m-7 7 7-7 7 7",
-  down: "M12 3v18m7-7-7 7-7-7",
-  email: "M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2Zm-1 2 9 6 9-6",
-  place: "M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z",
-  phone:
-    "M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z",
-  zoom: "m17 17 5 5M19 11a8 8 0 1 1-16 0 8 8 0 1 1 16 0ZM7 11h8m-4-4v8",
-} as const
+/** Two arcs beside the receiver, which show only while it rings. */
+const waves: IconShapes = [
+  ["path", { d: "M14.5 6.2a4.4 4.4 0 0 1 3.3 3.3", key: "near" }],
+  ["path", { d: "M15.2 2.6a8 8 0 0 1 6.2 6.2", key: "far" }],
+]
+/** The clock of Hugeicons, with a path for each hand. */
+const clock: IconShapes = [
+  ["circle", { cx: 12, cy: 12, r: 10, key: "face" }],
+  ["path", { d: "M12 12V8", key: "minutes" }],
+  ["path", { d: "m12 12 2 2", key: "hours" }],
+]
+/** `motion.css` moves the paths by their order. */
+const icons = {
+  out: ArrowUpRight01Icon,
+  right: ArrowRight02Icon,
+  up: ArrowUp02Icon,
+  down: ArrowDown02Icon,
+  email: Mail01Icon,
+  place: Location01Icon,
+  phone: [...Call02Icon, ...waves],
+  zoom: SearchAddIcon,
+  time: clock,
+  back: ArrowLeft02Icon,
+  previous: ArrowLeft01Icon,
+  next: ArrowRight01Icon,
+  close: Cancel01Icon,
+} satisfies Record<string, IconShapes>
 
-export function Icon({ name }: { name: keyof typeof strokes }) {
-  return (
-    <svg
-      className={name === "out" || name === "right" ? "arr" : undefined}
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d={strokes[name]} />
-    </svg>
-  )
+export function Icon({ name }: { name: keyof typeof icons }) {
+  return <Glyph icon={icons[name]} className={`icon icon-${name}${name === "out" || name === "right" ? " arr" : ""}`} />
 }
 
 export function NetworkIcon({ network }: { network: Network }) {
