@@ -601,6 +601,10 @@ footer {
     transform: translateY(-7%);
   }
 }
+/* The bars of a phone browser move, and for a moment nothing covers the end of the page. */
+#view.sky {
+  background: var(--mount);
+}
 .sky .spread {
   display: grid;
   align-content: center;
@@ -2644,8 +2648,8 @@ footer {
   }
 }
 .sky .skytop .net {
-  margin-inline: 0;
-  justify-content: space-between;
+  margin-inline: -11px;
+  justify-content: flex-start;
 }
 .sky .skytop .net a {
   flex: none;
