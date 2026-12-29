@@ -1,0 +1,141 @@
+import { examples } from "@/page/examples"
+
+import { expect, signIn, test } from "./app"
+
+test.beforeEach(({ app }) => app.put(examples.personal.page))
+
+test("only a signed-in person can edit", async ({ app, page, request }) => {
+  await page.goto("/editar")
+  await page.waitForURL("**/acceso")
+  expect((await request.post("/api/media", { data: Buffer.from("x") })).status()).toBe(401)
+
+  app.refuse(true)
+  await page.getByRole("button", { name: "Entrar con Pocket ID" }).click()
+  await expect(page.locator(".auth").getByRole("alert")).toContainText("No pudimos iniciar la sesión")
+  app.refuse(false)
+
+  await signIn(page)
+  await page.getByRole("button", { name: "Más opciones" }).click()
+  await page.getByRole("menuitem", { name: /Cerrar sesión/ }).click()
+  await page.waitForURL("**/acceso")
+  await page.goto("/editar")
+  await page.waitForURL("**/acceso")
+})
+
+test("a change shows at once, and a visitor sees it after the publish", async ({ page, request }) => {
+  await signIn(page)
+  await page.locator("#stage h1").click()
+  await page.getByLabel("Nombre").fill("María Sol")
+  await expect(page.locator("#stage h1")).toHaveText("María Sol")
+  await page.getByRole("button", { name: "Deshacer" }).click()
+  await expect(page.locator("#stage h1")).toHaveText("Alex Rivera")
+  await page.getByRole("button", { name: "Rehacer" }).click()
+
+  await page.getByRole("tab", { name: "Diseño" }).click()
+  await page.getByRole("button", { name: /^Mercado/ }).click()
+  await expect(page.locator("#view")).toHaveClass("market")
+
+  expect(await (await request.get("/")).text()).not.toContain("María Sol")
+  await page.getByRole("button", { name: "Publicar" }).click()
+  await expect(page.getByText("Página publicada")).toBeVisible()
+  await expect(page.getByRole("button", { name: "Publicar" })).toBeDisabled()
+  expect(await (await request.get("/")).text()).toContain("María Sol")
+})
+
+test("blocks and links: add, correct, move, hide and remove", async ({ page }) => {
+  await signIn(page)
+  const rows = page.locator("#stage #contacto .row")
+  await page.getByRole("button", { name: /^Enlaces/ }).click()
+  await page.getByRole("button", { name: "Añadir enlace" }).click()
+  await page.getByLabel("Título", { exact: true }).fill("Diario")
+  await page.getByLabel("Destino").fill("javascript:alert(1)")
+  await page.getByRole("button", { name: "Publicar" }).click()
+  await expect(page.getByLabel("Destino")).toHaveAttribute("aria-invalid", "true")
+  await expect(page.getByLabel("Destino")).toBeFocused()
+  await page.getByLabel("Destino").fill("https://example.com/diario")
+  await expect(rows.nth(2)).toHaveAttribute("href", "https://example.com/diario")
+
+  await page.getByRole("button", { name: "Mover Diario" }).focus()
+  await page.keyboard.press("Space")
+  await expect(page.getByText("Diario, posición 3 de 3.")).toBeAttached()
+  // The open form folds, and 50 ms later the list measures its rows again. No person is faster.
+  await page.waitForTimeout(200)
+  await page.keyboard.press("ArrowUp")
+  await expect(page.getByText("Diario, posición 2 de 3.")).toBeAttached()
+  await page.keyboard.press("Space")
+  await expect(rows.nth(1)).toContainText("Diario")
+
+  await page.getByRole("button", { name: "Ocultar", exact: true }).click()
+  await expect(rows).toHaveCount(2)
+  await page.getByRole("button", { name: "Mostrar", exact: true }).click()
+  await page.getByRole("button", { name: "Eliminar" }).first().click()
+  await expect(rows).toHaveCount(2)
+  await page.locator("[data-sonner-toast]").getByRole("button", { name: "Deshacer" }).click()
+  await expect(rows).toHaveCount(3)
+
+  await page.getByRole("button", { name: "Volver" }).click()
+  await page.getByRole("button", { name: "Añadir bloque" }).click()
+  await page.getByRole("menuitem", { name: /^Nota/ }).click()
+  await page.getByLabel("Texto").fill("Cerramos en agosto.")
+  await expect(page.locator("#stage .note")).toHaveText("Cerramos en agosto.")
+})
+
+test("an own picture reaches the page", async ({ page, request }) => {
+  await signIn(page)
+  await page.locator("#stage .portrait").click()
+  await page.getByRole("button", { name: "Cambiar imagen" }).click()
+  const library = page.getByRole("dialog")
+  await library
+    .locator("input[type=file]")
+    .setInputFiles({ name: "x.png", mimeType: "image/png", buffer: Buffer.from("no") })
+  await expect(library.getByRole("alert")).toHaveText("Elige una imagen JPG, PNG o WebP.")
+  await library.locator("input[type=file]").setInputFiles("public/art/venice-640.webp")
+  await expect(library).toBeHidden()
+  const source = await page.locator("#stage .portrait img").getAttribute("src")
+  expect(source).toMatch(/^\/media\/[a-f0-9]{32}-1280\.webp$/)
+  expect((await request.get(source ?? "")).headers()["cache-control"]).toContain("immutable")
+  await page.getByRole("button", { name: "Logo", exact: true }).click()
+  await expect(page.locator("#stage .portrait.logo")).toBeVisible()
+})
+
+test("a draft survives a reload, and can go away", async ({ page }) => {
+  await signIn(page)
+  await page.locator("#stage h1").click()
+  await page.getByLabel("Nombre").fill("Borrador")
+  await expect(page.locator("#stage h1")).toHaveText("Borrador")
+  await page.reload()
+  await expect(page.locator("#stage h1")).toHaveText("Borrador")
+  await page.getByRole("button", { name: "Más opciones" }).click()
+  await page.getByRole("menuitem", { name: "Descartar los cambios" }).click()
+  await page.getByRole("alertdialog").getByRole("button", { name: "Descartar" }).click()
+  await expect(page.locator("#stage h1")).toHaveText("Alex Rivera")
+  await page.reload()
+  await expect(page.locator("#stage h1")).toHaveText("Alex Rivera")
+})
+
+test("the second of two editors must decide", async ({ app, page, request }) => {
+  await signIn(page)
+  await page.locator("#stage h1").click()
+  await page.getByLabel("Nombre").fill("La mía")
+  await app.put({ ...examples.shop.page, name: "La otra" })
+  await page.getByRole("button", { name: "Publicar" }).click()
+  const question = page.getByRole("alertdialog")
+  await expect(question).toContainText("Otra persona publicó antes")
+  expect(await (await request.get("/")).text()).toContain("La otra")
+  await question.getByRole("button", { name: "Publicar la mía" }).click()
+  await expect(page.getByText("Página publicada")).toBeVisible()
+  expect(await (await request.get("/")).text()).toContain("La mía")
+})
+
+test("on a phone, a touch on the page opens the sheet for that part", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 780 })
+  await signIn(page)
+  await page.locator("#stage h1").click()
+  const sheet = page.getByRole("dialog")
+  await sheet.getByLabel("Nombre").fill("Nora")
+  await sheet.getByRole("button", { name: "Ver la página" }).click()
+  await expect(sheet).toBeHidden()
+  await expect(page.locator("#stage h1")).toHaveText("Nora")
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+  expect(wide).toBeLessThanOrEqual(0)
+})

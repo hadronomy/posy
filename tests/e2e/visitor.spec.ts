@@ -1,0 +1,119 @@
+import { examples } from "@/page/examples"
+import { templateIds } from "@/page/templates"
+
+import { expect, test } from "./app"
+
+test("shows a kind answer before the first publish", async ({ app, page }) => {
+  await app.put(null)
+  const answer = await page.goto("/")
+  expect(answer?.status()).toBe(404)
+  await expect(page.getByRole("heading", { name: "Aquí no hay nada todavía" })).toBeVisible()
+})
+
+test("the page has a preview for chats and nothing of the editor", async ({ app, page, request }) => {
+  await app.put(examples.shop.page)
+  await page.goto("/")
+  await expect(page).toHaveTitle("Casa Mora")
+  await expect(page.locator('a[href*="editar"], a[href*="acceso"]')).toHaveCount(0)
+  const image = await page.locator('meta[property="og:image"]').getAttribute("content")
+  const answer = await request.get(new URL(image ?? "").pathname)
+  expect(answer.headers()["content-type"]).toBe("image/jpeg")
+  expect((await request.get("/icon.png")).headers()["content-type"]).toBe("image/png")
+})
+
+test("a hidden part does not reach the visitor", async ({ app, request }) => {
+  const shop = structuredClone(examples.shop.page)
+  const [first, second] = shop.blocks
+  if (first?.type !== "feature" || second?.type !== "note") throw new Error("The example changed.")
+  second.hidden = true
+  await app.put(shop)
+  const html = await (await request.get("/")).text()
+  expect(html).toContain(first.title)
+  expect(html).not.toContain("martes a sábado")
+})
+
+test("the photos open, move with the keys and give the focus back", async ({ app, page }) => {
+  await app.put(examples.personal.page)
+  await page.goto("/")
+  const feature = page.getByRole("button", { name: /Obra reciente/ })
+  await feature.click()
+  const dialog = page.getByRole("dialog")
+  await expect(dialog.getByRole("heading")).toHaveText("Obra reciente")
+  await page.keyboard.press("ArrowRight")
+  await expect(dialog.getByRole("heading")).toHaveText("Tipos y espacio")
+  await dialog.getByRole("button", { name: "Imagen anterior" }).click()
+  await expect(dialog.getByRole("heading")).toHaveText("Obra reciente")
+  await page.keyboard.press("Escape")
+  await expect(dialog).toBeHidden()
+  await expect(feature).toBeFocused()
+})
+
+test("a product and an activity open their details on a phone", async ({ app, page }) => {
+  await page.setViewportSize({ width: 390, height: 780 })
+  await app.put(examples.shop.page)
+  await page.goto("/")
+  await page.getByRole("button", { name: /Mermelada de limón/ }).click()
+  const sheet = page.getByRole("dialog")
+  await expect(sheet.getByText("7 €")).toBeVisible()
+  await expect(sheet.getByRole("link", { name: "Preguntar por la disponibilidad" })).toHaveAttribute(
+    "href",
+    /^mailto:tienda@example\.com\?subject=/,
+  )
+  await sheet.getByRole("button", { name: "Cerrar" }).click()
+  await expect(sheet).toBeHidden()
+
+  await app.put(examples.event.page)
+  await page.goto("/")
+  await page.getByRole("button", { name: /Taller de grabado/ }).click()
+  await expect(page.getByRole("dialog").getByText("18 de junio · 20:15")).toBeVisible()
+})
+
+for (const template of templateIds)
+  test(`${template} holds each example in each width`, async ({ app, page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    const long = {
+      ...examples.full.page,
+      name: "Cooperativa Huerta del Sol Naciente",
+      location: "Valle del Jerte y La Vera, Cáceres",
+      seal: "Escríbenos aquí",
+    }
+    const wrong: string[] = []
+    for (const [name, content] of [
+      ...Object.entries(examples).map(([id, example]) => [id, example.page] as const),
+      ["long", long] as const,
+    ]) {
+      await app.put({ ...content, template })
+      await page.goto("/")
+      for (const width of [320, 390, 540, 700, 900, 1180, 1600]) {
+        await page.setViewportSize({ width, height: 820 })
+        const found = await page.evaluate(() => {
+          const faults: string[] = []
+          const wide = document.documentElement.scrollWidth - innerWidth
+          if (wide > 0) faults.push(`${wide} px too wide`)
+          const title = document.querySelector("h1")
+          const range = document.createRange()
+          if (title) range.selectNodeContents(title)
+          const lines = [...range.getClientRects()]
+          for (const query of [".seal", ".avatar", ".portrait"]) {
+            const other = document.querySelector(query)?.getBoundingClientRect()
+            const meets = (line: DOMRect) =>
+              other &&
+              line.left < other.right - 1 &&
+              line.right > other.left + 1 &&
+              line.top < other.bottom - line.height * 0.2 &&
+              line.bottom > other.top + line.height * 0.2
+            if (lines.some(meets)) faults.push(`the name meets ${query}`)
+          }
+          for (const text of document.querySelectorAll<HTMLElement>(
+            "main :is(.type, .desc, .row span, h2 span, .bio)",
+          )) {
+            const { left, right } = text.getBoundingClientRect()
+            if (left < -1 || right > innerWidth + 1) faults.push(`"${text.textContent}" is outside`)
+          }
+          return faults
+        })
+        wrong.push(...found.map((fault) => `${name} at ${width}: ${fault}`))
+      }
+    }
+    expect(wrong).toEqual([])
+  })

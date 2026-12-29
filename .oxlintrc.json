@@ -1,0 +1,9 @@
+{
+  "plugins": ["typescript", "react", "nextjs", "unicorn", "jsx-a11y"],
+  "categories": { "correctness": "error", "suspicious": "error" },
+  "rules": {
+    "nextjs/no-img-element": "off",
+    "react/react-in-jsx-scope": "off"
+  },
+  "ignorePatterns": [".next/**"]
+}

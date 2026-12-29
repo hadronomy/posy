@@ -1,27 +1,9 @@
-# internal (never committed)
-PLAN.md
-CLAUDE.md
-.claude/
-notes/
-
-node_modules/
-.next/
-out/
-coverage/
-test-results/
-playwright-report/
-*.log
-.DS_Store
+node_modules
+.next
+.data
 .env*
-!.env.example
 next-env.d.ts
 *.tsbuildinfo
-.scratch/
-
-# local database
-.data/
-
-# local databases and Vercel links
-*.db
-*.sqlite
-.vercel
+test-results
+playwright-report
+.DS_Store
