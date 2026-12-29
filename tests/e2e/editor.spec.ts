@@ -132,6 +132,7 @@ test("a long text has formats, a link and an emoji, and one undo removes the vis
   const published = await (await request.get("/")).text()
   expect(published).toContain("<strong>Pan de masa madre</strong>")
   expect(published).toContain('href="https://example.com/pan"')
+  expect(published).toMatch(/<meta name="description" content="Pan de masa madre [^"*[]+"/)
 })
 
 test("a network takes the name of an account", async ({ page }) => {

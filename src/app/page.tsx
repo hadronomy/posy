@@ -3,6 +3,7 @@ import { notFound } from "next/navigation"
 import { cache } from "react"
 
 import { emojisOf } from "@/page/emoji"
+import { plainOf } from "@/page/markup"
 import { PageView } from "@/page/PageView"
 import { variantOf } from "@/page/templates"
 import { env } from "@/server/env"
@@ -17,19 +18,20 @@ const show = <Item extends { hidden?: boolean | undefined }>(items: Item[]) => i
 export async function generateMetadata(): Promise<Metadata> {
   const found = await current()
   if (!found) return {}
-  const { bio, language, name } = found.page
+  const { language, name } = found.page
+  const description = plainOf(found.page.bio).replaceAll(/\s+/g, " ").trim()
   // A chat keeps the preview of an address, so each version has its own address.
   const image = { url: `/og.jpg?v=${found.version}`, width: 1200, height: 630 }
   return {
     metadataBase: new URL(env().PUBLIC_URL),
     title: name,
-    description: bio,
+    description,
     alternates: { canonical: "/" },
     icons: { icon: `/icon.png?v=${found.version}`, apple: `/icon.png?v=${found.version}` },
     openGraph: {
       type: "profile",
       title: name,
-      description: bio,
+      description,
       url: "/",
       siteName: name,
       locale: language,
