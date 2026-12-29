@@ -69,6 +69,31 @@ test("a product and an activity open their details on a phone", async ({ app, pa
 })
 
 for (const template of templateIds)
+  test(`${template} leaves no gap around the picture of a featured block`, async ({ app, page }) => {
+    const [first] = structuredClone(examples.shop.page).blocks
+    if (first?.type !== "feature") throw new Error("The example changed.")
+    const wrong: string[] = []
+    for (const length of [40, 90, 240]) {
+      const text = "Una mañana para aprender a hacer jabón. ".repeat(6).slice(0, length)
+      await app.put({ ...examples.shop.page, template, blocks: [{ ...first, title: "Taller de jabón +40", text }] })
+      await page.goto("/")
+      for (const width of [320, 390, 540, 700, 900, 1180]) {
+        await page.setViewportSize({ width, height: 820 })
+        const gap = await page.locator(".feature").evaluate((feature) => {
+          const box = (query: string) => feature.querySelector(query)?.getBoundingClientRect() ?? new DOMRect()
+          const [thumb, copy] = [box(".thumb"), box(".copy")]
+          const stacked = copy.top >= thumb.bottom
+          return stacked
+            ? feature.clientWidth - thumb.width - 2 * (thumb.left - feature.getBoundingClientRect().left)
+            : copy.height - thumb.height
+        })
+        if (gap > 5) wrong.push(`${length} characters at ${width}: ${gap} px`)
+      }
+    }
+    expect(wrong).toEqual([])
+  })
+
+for (const template of templateIds)
   test(`${template} holds each example in each width`, async ({ app, page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" })
     const long = {

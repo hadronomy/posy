@@ -26,6 +26,15 @@
   font-display: swap;
   src: url("/fonts/dm-serif-display-400.woff2") format("woff2");
 }
+/* The plus of DM Serif Display is a hairline, and it disappears beside the numbers of a title such as "+40". */
+@font-face {
+  font-family: dm-serif-display;
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url("/fonts/dm-sans-600.woff2") format("woff2");
+  unicode-range: U+2B;
+}
 @font-face {
   font-family: dm-serif-display;
   font-weight: 400;

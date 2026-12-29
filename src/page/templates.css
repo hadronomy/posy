@@ -309,10 +309,12 @@ header {
   width: 100%;
   position: relative;
 }
+/* The shape is a minimum: beside a taller text, the picture grows with it. */
 .feature .thumb {
   width: 45%;
   aspect-ratio: 1.39;
   flex: none;
+  align-self: stretch;
 }
 .feature .type {
   font-size: clamp(30px, 3.25cqw, 52px);
@@ -823,9 +825,6 @@ footer {
 .inks .feature {
   padding: 14px;
   border: 2px solid;
-}
-.inks .feature .thumb {
-  align-self: stretch;
 }
 .inks .note {
   background: var(--ink);
@@ -2888,6 +2887,31 @@ footer {
 }
 .feature > .copy {
   flex: 1;
+}
+.feature .desc {
+  text-wrap: pretty;
+}
+/* Half of a phone is too narrow for a long text, so the picture goes above it. */
+@container (max-width:540px) {
+  :is(.sky, .garden, .inks, .bill) .feature.long {
+    display: block;
+  }
+  :is(.sky, .garden, .inks, .bill) .feature.long .thumb {
+    width: 100%;
+    aspect-ratio: 1.75;
+  }
+  :is(.garden, .inks, .bill) .feature.long > .copy {
+    padding-top: 16px;
+  }
+  .sky .feature.long {
+    padding: 10px;
+  }
+  .sky .feature.long > .copy {
+    padding: 18px 10px 12px;
+  }
+  .sky .feature.long .type {
+    font-size: 28px;
+  }
 }
 .avatar.logo {
   background: white;

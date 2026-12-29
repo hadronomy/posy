@@ -92,7 +92,8 @@ export function Feature({
       </span>
     </>
   )
-  const className = `feature${context.template === "sky" ? " paper" : ""}`
+  const long = block.title.length + block.text.length > 120
+  const className = `feature${context.template === "sky" ? " paper" : ""}${long ? " long" : ""}`
   if (block.url)
     return (
       <Link url={block.url} className={className} data-part={block.id}>
