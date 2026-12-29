@@ -8,6 +8,8 @@ import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } fro
 import type { Popup } from "./Blocks"
 import { imageSources } from "./images"
 import { Icon } from "./marks"
+import { plainOf } from "./markup"
+import { Prose } from "./Prose"
 import type { ImageRef, Page } from "./schema"
 import type { Words } from "./words"
 
@@ -26,7 +28,7 @@ export function photosOf(page: Page): ReadonlyArray<Photo> {
     .filter((block) => !block.hidden)
     .flatMap((block): Photo[] => {
       if (block.type === "feature")
-        return block.url ? [] : [{ id: block.id, image: block.image, title: block.title, detail: block.text }]
+        return block.url ? [] : [{ id: block.id, image: block.image, title: block.title, detail: plainOf(block.text) }]
       if (block.type === "projects")
         return block.items.flatMap(({ hidden, id, image, title, detail }) =>
           hidden ? [] : [{ id, image, title, detail }],
@@ -159,9 +161,9 @@ function Content({ popup, page, word, UI }: { popup: Popup; page: Page; word: Wo
             </p>
           )}
           {text && (
-            <p>
-              <Text>{text}</Text>
-            </p>
+            <div className="prose">
+              <Prose>{text}</Prose>
+            </div>
           )}
           {page.email && (
             <a className="response" href={`mailto:${page.email}?subject=${encodeURIComponent(word.about(title))}`}>
@@ -190,9 +192,9 @@ function Content({ popup, page, word, UI }: { popup: Popup; page: Page; word: Wo
         </p>
       )}
       {text && (
-        <p>
-          <Text>{text}</Text>
-        </p>
+        <div className="prose">
+          <Prose>{text}</Prose>
+        </div>
       )}
       <UI.Close className="response">
         <Icon name="back" />

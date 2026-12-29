@@ -2,9 +2,12 @@ import type { ReactNode } from "react"
 
 import { Icon, NetworkIcon, PlayIcon, Sign } from "./marks"
 import { imageSources } from "./images"
-import type { Block, BlockOf, ImageRef, Network } from "./schema"
+import { hostOf, networkOf } from "./links"
+import type { Block, BlockOf, ImageRef } from "./schema"
 import type { TemplateId } from "./templates"
 
+import { plainOf } from "./markup"
+import { Prose } from "./Prose"
 import { Text } from "./Text"
 
 /** What a press on a block can open over the page. */
@@ -50,19 +53,6 @@ const LinkIcon = ({ url }: { url: string }) => (
   <Icon name={url.startsWith("mailto:") ? "email" : url.startsWith("tel:") ? "phone" : "out"} />
 )
 
-const hosts: ReadonlyArray<readonly [RegExp, Network]> = [
-  [/(^|\.)substack\.com$/, "substack"],
-  [/(^|\.)github\.com$/, "github"],
-  [/(^|\.)(youtube\.com|youtu\.be)$/, "youtube"],
-  [/(^|\.)instagram\.com$/, "instagram"],
-  [/(^|\.)facebook\.com$/, "facebook"],
-  [/(^|\.)tiktok\.com$/, "tiktok"],
-  [/^(wa\.me|(.+\.)?whatsapp\.com)$/, "whatsapp"],
-  [/^(www\.)?(x|twitter)\.com$/, "x"],
-]
-const hostOf = (url: string) => (URL.canParse(url) ? new URL(url).hostname : "")
-const networkOf = (url: string) => hosts.find(([host]) => host.test(hostOf(url)))?.[1]
-
 const players: ReadonlyArray<readonly [RegExp, string]> = [
   [/(^|\.)(youtube\.com|youtu\.be)$/, "YouTube"],
   [/(^|\.)spotify\.com$/, "Spotify"],
@@ -89,8 +79,8 @@ export function Feature({
           <Text>{block.title}</Text>
         </span>
         {block.text && (
-          <span className="desc">
-            <Text>{block.text}</Text>
+          <span className="desc prose">
+            <Prose bare>{block.text}</Prose>
           </span>
         )}
         <span className="jump">
@@ -100,7 +90,7 @@ export function Feature({
       </span>
     </>
   )
-  const long = block.title.length + block.text.length > 120
+  const long = block.title.length + plainOf(block.text).length > 120
   const className = `feature${context.template === "sky" ? " paper" : ""}${long ? " long" : ""}`
   if (block.url)
     return (
@@ -128,9 +118,9 @@ export function Note({ block, context }: { block: BlockOf<"note">; context: Bloc
           <Sign template={context.template} />
         </svg>
       )}
-      <p>
-        <Text>{block.text}</Text>
-      </p>
+      <div className="prose">
+        <Prose>{block.text}</Prose>
+      </div>
     </aside>
   )
 }
@@ -156,8 +146,8 @@ export function Cards({ block, context }: { block: BlockOf<"cards">; context: Bl
                 <Text>{item.title}</Text>
               </span>
               {item.text && (
-                <span className="desc">
-                  <Text>{item.text}</Text>
+                <span className="desc prose">
+                  <Prose bare>{item.text}</Prose>
                 </span>
               )}
             </span>

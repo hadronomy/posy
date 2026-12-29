@@ -3,12 +3,15 @@ import { describe, expect, it } from "vitest"
 
 import { begin, step } from "@/editor/history"
 import { problemOf } from "@/editor/problem"
+import { fromDocument, toDocument } from "@/editor/writer/document"
 import { artworkIds } from "@/page/art"
 import films from "@/page/emoji-films.json"
 import { emojisOf } from "@/page/emoji"
 import { examples } from "@/page/examples"
 import { imageUrl, widths } from "@/page/images"
-import { isLink, Page } from "@/page/schema"
+import { isLink, shortOf, toLink, toProfile } from "@/page/links"
+import { plainOf, readProse, writeProse, type Line } from "@/page/markup"
+import { Page } from "@/page/schema"
 
 describe("page", () => {
   it.each(Object.entries(examples))("accepts the example %s without a change", (_, { page }) => {
@@ -24,11 +27,95 @@ describe("page", () => {
     (url) => expect(isLink(url)).toBe(false),
   )
 
+  it.each([
+    ["example.com", "https://example.com"],
+    ["www.example.com/a?b=1", "https://www.example.com/a?b=1"],
+    [" ana@example.com ", "mailto:ana@example.com"],
+    ["+34 922 00 00 00", "tel:+34922000000"],
+    ["https://example.com", "https://example.com"],
+    ["javascript:alert(1)", "javascript:alert(1)"],
+    ["hola", "hola"],
+  ])("completes %s", (typed, url) => expect(toLink(typed)).toBe(url))
+  it.each([
+    ["instagram", "@casa.mora", "https://www.instagram.com/casa.mora"],
+    ["instagram", "casamora", "https://www.instagram.com/casamora"],
+    ["instagram", "instagram.com/casamora", "https://instagram.com/casamora"],
+    ["whatsapp", "600 00 00 00", "https://wa.me/34600000000"],
+    ["whatsapp", "+351 912 000 000", "https://wa.me/351912000000"],
+    ["tiktok", "@mora", "https://www.tiktok.com/@mora"],
+    ["substack", "mora", "https://mora.substack.com"],
+  ] as const)("finds the profile of %s for %s", (network, typed, url) => expect(toProfile(network, typed)).toBe(url))
+
+  it.each([
+    ["instagram", "https://www.instagram.com/casa.mora", "@casa.mora"],
+    ["instagram", "https://www.instagram.com/", "www.instagram.com/"],
+    ["whatsapp", "https://wa.me/34600000000", "+34600000000"],
+    ["tiktok", "https://www.tiktok.com/@mora", "@mora"],
+    ["substack", "https://mora.substack.com", "@mora"],
+    [undefined, "https://example.com/a", "example.com/a"],
+    [undefined, "http://example.com", "http://example.com"],
+    [undefined, "mailto:a@example.com", "a@example.com"],
+    [undefined, "tel:+34822174397", "+34822174397"],
+    [undefined, "", ""],
+    [undefined, "https://", "https://"],
+  ] as const)("shows the address of %s %s as %s", (network, url, short) => expect(shortOf(url, network)).toBe(short))
+
   it("has a file for each artwork in each width", () => {
     const missing = artworkIds
       .flatMap((id) => widths.map((width) => imageUrl(`art/${id}`, width)))
       .filter((url) => !existsSync(`public${url}`))
     expect(missing).toEqual([])
+  })
+})
+
+describe("prose", () => {
+  it.each(["", "Hola\n\nadiós", "**a *b***\n- [mi *web*](https://example.com)\n- dos\n1. uno\n2. dos\nfin"])(
+    "comes back from the writer without a change: %j",
+    (source) => expect(fromDocument(toDocument(source))).toBe(source),
+  )
+
+  it("reads the formats", () => {
+    expect(readProse("Hola **a *todos***\n- [mi *web*](https://example.com)\n2. fin")).toEqual([
+      {
+        kind: "text",
+        runs: [{ text: "Hola " }, { text: "a ", bold: true }, { text: "todos", bold: true, italic: true }],
+      },
+      {
+        kind: "bullet",
+        runs: [
+          { text: "mi ", url: "https://example.com" },
+          { text: "web", italic: true, url: "https://example.com" },
+        ],
+      },
+      { kind: "number", runs: [{ text: "fin" }] },
+    ])
+  })
+  it.each(["5 * 3 * 2 = 30", "*Plazas limitadas", "Hola [no](javascript:alert(1))", "a ** b", "**", "nota_1 (dos)"])(
+    "keeps %s as it is",
+    (text) => expect(plainOf(text)).toBe(text),
+  )
+  it("reads again what it wrote", () => {
+    // A small generator with a fixed seed: words, spaces and signs in every mix of formats.
+    let seed = 7
+    const pick = <T>(list: ReadonlyArray<T>) => {
+      seed = (seed * 48271) % 2147483647
+      return list[seed % list.length] as T
+    }
+    const texts = ["a", " ", "b c", " d", "e ", "*", "**", "[", "](", "\\", "- ", "1. ", "🦋", "1.", "-", "(x)"]
+    for (let round = 0; round < 4000; round++) {
+      const lines: Line[] = Array.from({ length: pick([1, 2, 3]) }, () => ({
+        kind: pick(["text", "bullet", "number"] as const),
+        runs: Array.from({ length: pick([0, 1, 2, 3, 4]) }, () => ({
+          text: pick(texts),
+          ...(pick([true, false]) && { bold: true }),
+          ...(pick([true, false]) && { italic: true }),
+          ...(pick([true, false, false]) && { url: "https://example.com/a_(b)" }),
+        })),
+      }))
+      const source = writeProse(lines)
+      expect(plainOf(source)).toBe(lines.map(({ runs }) => runs.map((run) => run.text).join("")).join("\n"))
+      expect(writeProse(readProse(source))).toBe(source)
+    }
   })
 })
 
@@ -66,6 +153,14 @@ describe("history", () => {
     state = step(state, change("b", "name", 3000))
     state = step(state, change("c", "bio", 3100))
     expect(state.past).toEqual(["", "a", "b"])
+  })
+
+  it("makes one step of a visit to the writer", () => {
+    let state = begin("")
+    for (const [index, value] of ["a", "ab", "abc"].entries())
+      state = step(state, { type: "change", value, field: "bio", session: 1, time: index * 5000 })
+    state = step(state, { type: "change", value: "abcd", field: "bio", session: 2, time: 10_001 })
+    expect(state.past).toEqual(["", "abc"])
   })
 
   it("goes back and forward, and a new change ends the way forward", () => {

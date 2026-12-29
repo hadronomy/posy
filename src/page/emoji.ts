@@ -29,7 +29,7 @@ const codeOf = (emoji: string) =>
     .filter((point) => point !== "fe0f")
     .join("-")
 
-function emojiOf(text: string): Emoji | undefined {
+export function emojiOf(text: string): Emoji | undefined {
   const code = codeOf(text)
   const length = seconds[code]
   if (length === undefined) return undefined

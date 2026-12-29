@@ -219,7 +219,7 @@ header {
   height: 15px;
 }
 .about > p,
-.about p.bio,
+.about .bio,
 .lede {
   font-size: clamp(16px, 1.42cqw, 19px);
   line-height: 1.5;
@@ -760,7 +760,7 @@ footer {
   padding: 15px 0;
   border-block: 2px solid;
 }
-.inks .about p.bio {
+.inks .about .bio {
   font:
     italic 400 clamp(22px, 2.1cqw, 29px)/1.17 eb-garamond,
     serif;
@@ -1079,7 +1079,7 @@ footer {
   .place {
     margin-top: 6px;
   }
-  .about p.bio {
+  .about .bio {
     margin-top: 14px;
   }
   .net {
@@ -1422,7 +1422,7 @@ footer {
 .inks .person h1 {
   letter-spacing: -0.05em;
 }
-.inks .about p.bio {
+.inks .about .bio {
   line-height: 1.25;
 }
 .garden .art {
@@ -1928,7 +1928,7 @@ footer {
   transform: rotate(12deg);
 }
 .market .person:has(.seal) h1 {
-  max-width: calc(100% - 230px);
+  max-width: calc(100cqw - 330px);
 }
 .market .net {
   margin: 10px 0 0;
@@ -2853,6 +2853,65 @@ footer {
 }
 .note p {
   color: inherit;
+}
+/* A line of the text is a line here, and an empty line is an empty line, as the person wrote them. */
+.prose.prose :is(p, ul, ol, li),
+.prose .line {
+  display: block;
+  margin: 0;
+  padding: 0;
+  max-width: none;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  text-wrap: inherit;
+}
+.prose.prose :is(ul, ol) {
+  padding-left: 1.35em;
+}
+.prose.prose ol {
+  padding-left: 1.6em;
+}
+.prose.prose li {
+  display: list-item;
+  list-style: inherit;
+}
+.prose ul {
+  list-style: disc;
+}
+.prose ol {
+  list-style: decimal;
+}
+.prose li::marker {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.prose.prose .item {
+  display: grid;
+  grid-template-columns: 1.35em minmax(0, 1fr);
+}
+.prose .item::before {
+  content: attr(data-sign);
+  color: var(--accent);
+}
+.prose strong {
+  font-weight: 700;
+}
+.prose a {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  overflow-wrap: anywhere;
+}
+@media (hover: hover) and (pointer: fine) {
+  .prose a:hover {
+    color: var(--accent);
+  }
+}
+/* A list has a straight edge also where the text around it is in the center. */
+.prose:has(> :is(ul, ol)) {
+  text-wrap: pretty;
 }
 .feature {
   text-align: start;

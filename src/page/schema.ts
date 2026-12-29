@@ -1,5 +1,7 @@
 import { z } from "zod"
 
+import { isLink } from "./links"
+import { plainOf } from "./markup"
 import { templates, type TemplateId } from "./templates"
 
 /**
@@ -7,17 +9,40 @@ import { templates, type TemplateId } from "./templates"
  * The messages are for the person at the editor.
  */
 
-const text = (max: number) => z.string().trim().max(max, `Usa ${max} caracteres como máximo.`)
-const title = (max = 80) => text(max).min(1, "Escribe un título.")
+/** The longest text of each field, in the characters that a person sees. */
+export const limits = {
+  name: 60,
+  bio: 600,
+  location: 60,
+  seal: 15,
+  title: 80,
+  heading: 60,
+  action: 40,
+  feature: 400,
+  note: 600,
+  card: 240,
+  foot: 40,
+  detail: 60,
+  price: 24,
+  time: 12,
+  place: 60,
+  date: 40,
+  description: 3000,
+} as const
 
-const linkSchemes = ["https:", "http:", "mailto:", "tel:"]
-export function isLink(value: string): boolean {
-  if (/^mailto:[^\s@]+@[^\s@]+\.[^\s@]+$/i.test(value) || /^tel:\+?[\d ()-]{3,}$/i.test(value)) return true
-  if (!/^https?:\/\/[^\s/]+/i.test(value)) return false
-  return URL.canParse(value) && linkSchemes.includes(new URL(value).protocol)
-}
-const link = text(500).refine(isLink, "Escribe una dirección completa, con https://, mailto: o tel:.")
-const optionalLink = z.union([z.literal(""), link], "Escribe una dirección completa, con https://, mailto: o tel:.")
+const text = (max: number) => z.string().trim().max(max, `Usa ${max} caracteres como máximo.`)
+/** A text with a format, as `markup.ts` reads it. The signs and the addresses do not count for the limit. */
+const prose = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max * 8, `Usa ${max} caracteres como máximo.`)
+    .refine((value) => plainOf(value).length <= max, `Usa ${max} caracteres como máximo.`)
+const title = (max: number = limits.title) => text(max).min(1, "Escribe un título.")
+
+const addressMessage = "Escribe una web, un correo o un teléfono."
+const link = text(500).refine(isLink, addressMessage)
+const optionalLink = z.union([z.literal(""), link], addressMessage)
 
 /** `art/<name>` is a picture of this repository, and `media/<hash>` is one that a person uploaded. */
 export const ImageRef = z.string().regex(/^(art|media)\/[a-z0-9-]+$/, "Elige una imagen.")
@@ -30,8 +55,8 @@ const FeatureBlock = z.object({
   id,
   hidden: z.boolean().optional(),
   title: title(),
-  text: text(240),
-  action: text(40).min(1, "Escribe el texto del botón."),
+  text: prose(limits.feature),
+  action: text(limits.action).min(1, "Escribe el texto del botón."),
   image: ImageRef,
   /** Without an address, the block opens the pictures of the page. */
   url: optionalLink,
@@ -41,7 +66,7 @@ const NoteBlock = z.object({
   type: z.literal("note"),
   id,
   hidden: z.boolean().optional(),
-  text: text(280).min(1, "Escribe el texto de la nota."),
+  text: prose(limits.note).min(1, "Escribe el texto de la nota."),
 })
 
 /** A block with a heading and a list, which the editor treats in one way. */
@@ -50,7 +75,7 @@ const list = <const Type extends string, Item extends z.ZodRawShape>(type: Type,
     type: z.literal(type),
     id,
     hidden: z.boolean().optional(),
-    heading: title(60),
+    heading: title(limits.heading),
     items: z.array(z.object({ id, hidden: z.boolean().optional(), ...item })).max(max),
   })
 
@@ -60,19 +85,31 @@ const CardsBlock = z.object({
   hidden: z.boolean().optional(),
   items: z
     .array(
-      z.object({ id, hidden: z.boolean().optional(), title: title(), text: text(160), detail: text(40), url: link }),
+      z.object({
+        id,
+        hidden: z.boolean().optional(),
+        title: title(),
+        text: prose(limits.card),
+        detail: text(limits.foot),
+        url: link,
+      }),
     )
     .max(4),
 })
-const LinksBlock = list("links", { title: title(), detail: text(60), url: link })
-const ProjectsBlock = list("projects", { title: title(), detail: text(60), image: ImageRef })
-const ProductsBlock = list("products", { title: title(), price: text(24), text: text(400), image: ImageRef })
-const ProgrammeBlock = list("programme", {
-  time: text(12).min(1, "Escribe la hora."),
+const LinksBlock = list("links", { title: title(), detail: text(limits.detail), url: link })
+const ProjectsBlock = list("projects", { title: title(), detail: text(limits.detail), image: ImageRef })
+const ProductsBlock = list("products", {
   title: title(),
-  place: text(60),
-  text: text(400),
-}).extend({ date: text(40) })
+  price: text(limits.price),
+  text: prose(limits.description),
+  image: ImageRef,
+})
+const ProgrammeBlock = list("programme", {
+  time: text(limits.time).min(1, "Escribe la hora."),
+  title: title(),
+  place: text(limits.place),
+  text: prose(limits.description),
+}).extend({ date: text(limits.date) })
 /** A picture without an address opens large. With one, it is a link to a video, a song or another page. */
 const GalleryBlock = list("gallery", { title: title(), image: ImageRef, url: optionalLink })
 
@@ -123,12 +160,12 @@ export const Page = z
     language: z.enum(["es", "en"]),
     /** Takes the place of the artwork of the template. */
     cover: ImageRef.optional(),
-    name: text(60).min(1, "Escribe tu nombre."),
-    bio: text(320),
-    location: text(60),
+    name: text(limits.name).min(1, "Escribe tu nombre."),
+    bio: prose(limits.bio),
+    location: text(limits.location),
     email: z.union([z.literal(""), z.email()], "Comprueba el correo electrónico."),
     /** The text around the seal, which writes an email. */
-    seal: text(15),
+    seal: text(limits.seal),
     picture: Picture,
     social: z.partialRecord(z.enum(networkIds as [Network, ...Network[]]), link),
     blocks: z.array(Block).max(24),

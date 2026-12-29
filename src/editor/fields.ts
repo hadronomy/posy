@@ -1,6 +1,6 @@
 import {
   Calendar03Icon,
-  DashboardSquare01Icon,
+  Layout2ColumnIcon,
   Folder02Icon,
   GridViewIcon,
   Image01Icon,
@@ -11,22 +11,32 @@ import {
 
 import type { IconShapes } from "@/page/Glyph"
 
-import { newId, type Block, type BlockType, type ListBlock } from "@/page/schema"
+import { plainOf } from "@/page/markup"
+import { limits, newId, type Block, type BlockType, type ListBlock } from "@/page/schema"
 
-/** One field of a block or of an item. `long` is a text of more than one line. */
+/** One field of a block or of an item. */
 export interface FieldSpec {
   readonly key: string
   readonly label: string
-  readonly kind: "text" | "long" | "url" | "image"
+  /** `prose` is a long text with formats. In a block that is itself a link, it is `bare` and has no links. */
+  readonly kind: "text" | "prose" | "bare" | "url" | "image"
+  readonly max?: number
   readonly placeholder?: string
   readonly hint?: string
 }
 
-const title: FieldSpec = { key: "title", label: "Título", kind: "text" }
-const heading: FieldSpec = { key: "heading", label: "Título de la sección", kind: "text" }
+const title: FieldSpec = { key: "title", label: "Título", kind: "text", max: limits.title }
+const heading: FieldSpec = {
+  key: "heading",
+  label: "Título de la sección",
+  kind: "text",
+  max: limits.heading,
+}
 const image: FieldSpec = { key: "image", label: "Imagen", kind: "image" }
-const url: FieldSpec = { key: "url", label: "Destino", kind: "url", placeholder: "https://" }
-const description: FieldSpec = { key: "text", label: "Descripción", kind: "long" }
+const url: FieldSpec = { key: "url", label: "Destino", kind: "url", placeholder: "Web, correo o teléfono" }
+const detail: FieldSpec = { key: "detail", label: "Texto secundario", kind: "text", max: limits.detail }
+const description: FieldSpec = { key: "text", label: "Descripción", kind: "prose", max: limits.description }
+const short = (max: number): FieldSpec => ({ ...description, kind: "bare", max })
 
 interface BlockSpec<Type extends BlockType> {
   readonly name: string
@@ -44,8 +54,8 @@ export const blockSpecs: { readonly [Type in BlockType]: BlockSpec<Type> } = {
     icon: Image01Icon,
     fields: [
       title,
-      description,
-      { key: "action", label: "Texto del botón", kind: "text" },
+      short(limits.feature),
+      { key: "action", label: "Texto del botón", kind: "text", max: limits.action },
       image,
       { ...url, hint: "Sin destino, abre las fotos de la página." },
     ],
@@ -70,8 +80,8 @@ export const blockSpecs: { readonly [Type in BlockType]: BlockSpec<Type> } = {
     name: "Nota",
     about: "Un aviso corto o un horario",
     icon: Note01Icon,
-    fields: [{ key: "text", label: "Texto", kind: "long" }],
-    blank: () => ({ type: "note", id: newId(), text: "Escribe aquí tu nota." }),
+    fields: [{ key: "text", label: "Texto", kind: "prose", max: limits.note, placeholder: "Escribe aquí tu nota" }],
+    blank: () => ({ type: "note", id: newId(), text: "" }),
   },
   products: {
     name: "Productos",
@@ -98,13 +108,13 @@ export const blockSpecs: { readonly [Type in BlockType]: BlockSpec<Type> } = {
     name: "Programa",
     about: "Actividades con hora y lugar",
     icon: Calendar03Icon,
-    fields: [heading, { key: "date", label: "Fecha", kind: "text", placeholder: "18 de junio" }],
+    fields: [heading, { key: "date", label: "Fecha", kind: "text", max: limits.date, placeholder: "18 de junio" }],
     blank: () => ({ type: "programme", id: newId(), heading: "Programa", date: "", items: [] }),
   },
   cards: {
     name: "Tarjetas",
     about: "Dos enlaces con descripción",
-    icon: DashboardSquare01Icon,
+    icon: Layout2ColumnIcon,
     fields: [],
     blank: () => ({ type: "cards", id: newId(), items: [] }),
   },
@@ -119,30 +129,40 @@ interface ItemSpec<Type extends ListBlock["type"]> {
 export const itemSpecs: { readonly [Type in ListBlock["type"]]: ItemSpec<Type> } = {
   links: {
     add: "Añadir enlace",
-    fields: [title, url, { key: "detail", label: "Texto secundario", kind: "text" }],
+    fields: [title, url, detail],
     blank: () => ({ id: newId(), title: "", detail: "", url: "" }),
   },
   cards: {
     add: "Añadir tarjeta",
-    fields: [title, description, url, { key: "detail", label: "Pie", kind: "text", placeholder: "Leer en Substack" }],
+    fields: [
+      title,
+      short(limits.card),
+      url,
+      { ...detail, label: "Pie", max: limits.foot, placeholder: "Leer en Substack" },
+    ],
     blank: () => ({ id: newId(), title: "", text: "", detail: "", url: "" }),
   },
   products: {
     add: "Añadir producto",
-    fields: [title, { key: "price", label: "Precio", kind: "text", placeholder: "8 €" }, description, image],
+    fields: [
+      title,
+      { key: "price", label: "Precio", kind: "text", max: limits.price, placeholder: "8 €" },
+      description,
+      image,
+    ],
     blank: () => ({ id: newId(), title: "", price: "", text: "", image: "art/lemons" }),
   },
   projects: {
     add: "Añadir proyecto",
-    fields: [title, { key: "detail", label: "Categoría", kind: "text" }, image],
+    fields: [title, { ...detail, label: "Categoría" }, image],
     blank: () => ({ id: newId(), title: "", detail: "", image: "art/wendingen" }),
   },
   programme: {
     add: "Añadir actividad",
     fields: [
-      { key: "time", label: "Hora", kind: "text", placeholder: "19:00" },
+      { key: "time", label: "Hora", kind: "text", max: limits.time, placeholder: "19:00" },
       title,
-      { key: "place", label: "Lugar", kind: "text" },
+      { key: "place", label: "Lugar", kind: "text", max: limits.place },
       description,
     ],
     blank: () => ({ id: newId(), time: "", title: "", place: "", text: "" }),
@@ -157,7 +177,7 @@ export const itemSpecs: { readonly [Type in ListBlock["type"]]: ItemSpec<Type> }
 /** The second line of a block in the list. */
 export function summary(block: Block): string {
   if (block.type === "feature") return block.title
-  if (block.type === "note") return block.text
+  if (block.type === "note") return plainOf(block.text)
   if (block.type === "cards") return block.items.map((item) => item.title).join(", ")
   return block.heading
 }

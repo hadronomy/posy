@@ -156,7 +156,8 @@
   letter-spacing: -0.03em;
 }
 .captionBar p,
-.popupCopy p {
+.popupCopy p,
+.popupCopy .prose {
   font-size: 14px;
   line-height: 1.55;
   color: var(--soft);

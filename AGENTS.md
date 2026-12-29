@@ -5,6 +5,8 @@
 - `src/page/` is the page of a visitor. `schema.ts` says what a page is, and everything else comes from its types.
   `templates.ts` has the colors, and `templates.css` has the layouts.
 - `src/editor/` is the editor. `fields.ts` says which fields a block has, so a new field needs no new component.
+- `src/page/markup.ts` reads and writes the formats of a long text: bold, italic, links and lists. The text stays a string
+  with a few signs, so `src/editor/writer/` can offer only what that file can write.
 - `src/server/` reads and writes the files, and signs people in. Nothing else uses the disk.
 - `src/app/` has the routes only.
 
@@ -19,6 +21,9 @@
 - Put each text of the page in `<Text>`, because that component gives an emoji its picture and its film.
   `emoji-films.json` lists the files of `public/emoji/` with the seconds of each film, and a test compares them.
 - `motion.css` moves the paths of an icon by their order, so look at each icon again after an update of Hugeicons.
+- A task over the editor is a `Tray`: a dialog in a wide window, and a sheet above the keyboard on a phone. Its content
+  is in a portal, so it gets no style from the panel.
+- The writer loads after the editor. Do not import `writer/Writer.tsx` or Tiptap from another file.
 - A hidden block must not reach the browser of a visitor.
 - Do not load anything from another server.
 

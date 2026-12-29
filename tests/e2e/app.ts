@@ -94,7 +94,8 @@ export const test = base.extend<object, { app: App }>({
     page.on("pageerror", (error) => faults.push(String(error)))
     page.on("console", (message) => message.type() === "error" && faults.push(message.text()))
     await use(page)
-    base.expect(faults.filter((fault) => !/status of (401|404|415)/.test(fault))).toEqual([])
+    // The trace of Playwright fetches the preview of an upload, and the policy of the page refuses that.
+    base.expect(faults.filter((fault) => !/status of (401|404|415)|Connecting to 'blob:/.test(fault))).toEqual([])
   },
 })
 export { expect } from "@playwright/test"

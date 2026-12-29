@@ -7,6 +7,7 @@ import type { Emojis } from "./emoji"
 import { imageSources } from "./images"
 import { Icon, NetworkIcon, Seal } from "./marks"
 import { useMotion } from "./motion"
+import { Prose } from "./Prose"
 import { networkIds, networks, type Block, type Page, type Picture } from "./schema"
 import { variantOf, type Variant } from "./templates"
 import { EmojiContext, Text } from "./Text"
@@ -127,9 +128,9 @@ function Header({ page, children }: { page: Page; children?: ReactNode }) {
       </div>
       <div className="about">
         {page.bio && (
-          <p className="bio">
-            <Text>{page.bio}</Text>
-          </p>
+          <div className="bio prose">
+            <Prose>{page.bio}</Prose>
+          </div>
         )}
         <Social page={page} />
       </div>
@@ -148,7 +149,8 @@ export function Cover({ page, sizes }: { page: Page; sizes: string }) {
   )
 }
 
-const colors = ({ ink, soft, paper, accent, mount, tint }: Variant) =>
+/** The colors of a template, for its CSS. */
+export const colors = ({ ink, soft, paper, accent, mount, tint }: Variant) =>
   ({
     "--ink": ink,
     "--soft": soft,

@@ -9,24 +9,42 @@ interface State<Value> {
   readonly value: Value
   readonly future: ReadonlyArray<Value>
   readonly field: string | undefined
+  readonly session: number | undefined
   readonly time: number
 }
 export type HistoryAction<Value> =
-  | { readonly type: "change"; readonly value: Value; readonly field: string | undefined; readonly time: number }
+  | {
+      readonly type: "change"
+      readonly value: Value
+      readonly field: string | undefined
+      /** The changes of one visit to the writer are one step, because the writer has an undo of its own. */
+      readonly session?: number | undefined
+      readonly time: number
+    }
   | { readonly type: "undo" | "redo" }
   | { readonly type: "reset"; readonly value: Value }
 
-export const begin = <Value>(value: Value): State<Value> => ({ past: [], value, future: [], field: undefined, time: 0 })
+export const begin = <Value>(value: Value): State<Value> => ({
+  past: [],
+  value,
+  future: [],
+  field: undefined,
+  session: undefined,
+  time: 0,
+})
 
 export function step<Value>(state: State<Value>, action: HistoryAction<Value>): State<Value> {
   if (action.type === "reset") return begin(action.value)
   if (action.type === "change") {
-    const joins = action.field !== undefined && action.field === state.field && action.time - state.time < pause
+    const { field, session } = action
+    const near = session === undefined ? action.time - state.time < pause : true
+    const joins = field !== undefined && field === state.field && session === state.session && near
     return {
       past: joins ? state.past : [...state.past, state.value].slice(-limit),
       value: action.value,
       future: [],
-      field: action.field,
+      field,
+      session,
       time: action.time,
     }
   }
@@ -36,7 +54,14 @@ export function step<Value>(state: State<Value>, action: HistoryAction<Value>): 
   if (value === undefined) return state
   const rest = source.slice(0, -1)
   const other = [...(undo ? state.future : state.past), state.value]
-  return { past: undo ? rest : other, future: undo ? other : rest, value, field: undefined, time: 0 }
+  return {
+    past: undo ? rest : other,
+    future: undo ? other : rest,
+    value,
+    field: undefined,
+    session: undefined,
+    time: 0,
+  }
 }
 
 export function useHistory<Value>(initial: Value) {
@@ -46,7 +71,8 @@ export function useHistory<Value>(initial: Value) {
     canUndo: state.past.length > 0,
     canRedo: state.future.length > 0,
     change: useCallback(
-      (value: Value, field?: string) => dispatch({ type: "change", value, field, time: performance.now() }),
+      (value: Value, field?: string, session?: number) =>
+        dispatch({ type: "change", value, field, session, time: performance.now() }),
       [],
     ),
     undo: useCallback(() => dispatch({ type: "undo" }), []),

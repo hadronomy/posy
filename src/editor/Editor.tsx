@@ -3,6 +3,7 @@
 import { AlertDialog } from "@base-ui/react/alert-dialog"
 import { Drawer } from "@base-ui/react/drawer"
 import { Menu } from "@base-ui/react/menu"
+import { Tooltip } from "@base-ui/react/tooltip"
 import {
   ComputerIcon,
   LinkSquare02Icon,
@@ -14,6 +15,7 @@ import {
   Redo03Icon,
   RotateLeft01Icon,
   SmartPhone01Icon,
+  Tick02Icon,
   Undo03Icon,
   ViewIcon,
 } from "@hugeicons/core-free-icons"
@@ -25,17 +27,18 @@ import { examples } from "@/page/examples"
 import { Glyph } from "@/page/Glyph"
 import { PageView } from "@/page/PageView"
 import type { Page } from "@/page/schema"
-import { useMedia } from "@/page/Viewer"
+import { EmojiContext } from "@/page/Text"
 import { publishPage, signOut } from "@/server/actions"
 import type { Published } from "@/server/store"
 
 import "./editor.css"
-import { Tool } from "./controls"
 import { readDraft, writeDraft } from "./draft"
 import { useHistory } from "./history"
 import { Inspector } from "./Inspector"
 import { Morph } from "./Morph"
 import { problemOf, type Problem } from "./problem"
+import { Tool } from "./Tool"
+import { useNarrow } from "./Tray"
 
 /** What the editor asks before it drops the work of a person. */
 type Question = { readonly kind: "discard" } | { readonly kind: "newer"; readonly newer: Published }
@@ -49,7 +52,7 @@ const reveal = (id: string) => {
 }
 
 export function Editor({ published, person }: { published: Published | null; person: string }) {
-  const narrow = useMedia("(max-width: 760px)")
+  const narrow = useNarrow()
   const [saved, setSaved] = useState(published)
   const start = published?.page ?? examples.personal.page
   const { value: page, change, undo, redo, reset, canUndo, canRedo } = useHistory<Page>(start)
@@ -62,7 +65,7 @@ export function Editor({ published, person }: { published: Published | null; per
   const [question, setQuestion] = useState<Question>({ kind: "discard" })
   const [asking, setAsking] = useState(false)
   const [busy, setBusy] = useState(false)
-  const sheetClose = useRef<HTMLButtonElement>(null)
+  const sheetPopup = useRef<HTMLDivElement>(null)
   const emojis = useMemo(() => emojisOf(page), [page])
   const changed = page !== (saved?.page ?? null)
 
@@ -79,10 +82,10 @@ export function Editor({ published, person }: { published: Published | null; per
   }, [page, changed, saved, start])
 
   const edit = useCallback(
-    (next: Page, field?: string) => {
+    (next: Page, field?: string, session?: number) => {
       toast.dismiss("removed")
       setProblem(null)
-      change(next, field)
+      change(next, field, session)
     },
     [change],
   )
@@ -142,6 +145,8 @@ export function Editor({ published, person }: { published: Published | null; per
 
   const press = useEffectEvent((event: KeyboardEvent) => {
     if (!(event.metaKey || event.ctrlKey) || asking) return
+    // The writer has an undo of its own.
+    if (event.target instanceof Element && event.target.closest(".tray")) return
     const key = event.key.toLowerCase()
     if (key === "z") {
       event.preventDefault()
@@ -160,204 +165,225 @@ export function Editor({ published, person }: { published: Published | null; per
   }, [])
 
   const inspector = (
-    <Inspector
-      page={page}
-      panel={panel.id}
-      item={panel.item}
-      problem={problem}
-      open={open}
-      change={edit}
-      removed={removed}
-    />
+    <EmojiContext value={emojis}>
+      <Inspector
+        page={page}
+        panel={panel.id}
+        item={panel.item}
+        problem={problem}
+        open={open}
+        change={edit}
+        removed={removed}
+      />
+    </EmojiContext>
   )
   const historyTools = (
     <>
-      <Tool label="Deshacer" disabled={!canUndo} onClick={undo}>
+      <Tool label="Deshacer" keys="⌘Z" disabled={!canUndo} onClick={undo}>
         <Glyph icon={Undo03Icon} />
       </Tool>
-      <Tool label="Rehacer" disabled={!canRedo} onClick={redo}>
+      <Tool label="Rehacer" keys="⇧⌘Z" disabled={!canRedo} onClick={redo}>
         <Glyph icon={Redo03Icon} />
       </Tool>
     </>
   )
+  const publishState = busy ? "busy" : changed ? "changed" : "published"
   const publishButton = (
-    <button type="button" className="solid" disabled={!changed || busy} aria-busy={busy} onClick={() => publish()}>
-      {busy && <Glyph icon={Loading03Icon} className="turning" />}
-      Publicar
+    <button
+      type="button"
+      className="solid publish"
+      data-state={publishState}
+      disabled={!changed || busy}
+      aria-busy={busy}
+      aria-label={{ busy: "Publicando", changed: "Publicar", published: "Publicada" }[publishState]}
+      onClick={() => publish()}
+    >
+      <span data-for="changed">Publicar</span>
+      <span data-for="busy">
+        <Glyph icon={Loading03Icon} className="turning" />
+      </span>
+      <span data-for="published">
+        <Glyph icon={Tick02Icon} />
+        Publicada
+      </span>
     </button>
   )
 
   return (
-    <div className="studio">
-      <div className="toolbar">
-        <Menu.Root modal={false}>
-          <Menu.Trigger className="tool" aria-label="Más opciones" title="Más opciones">
-            <Glyph icon={MoreHorizontalIcon} />
-          </Menu.Trigger>
-          <Menu.Portal>
-            <Menu.Positioner className="menuPosition" sideOffset={6} align="start">
-              <Menu.Popup className="menu">
-                <Menu.LinkItem className="menuItem" href="/" target="_blank">
-                  <Glyph icon={LinkSquare02Icon} />
-                  <span>Abrir la página publicada</span>
-                </Menu.LinkItem>
-                <Menu.Item className="menuItem" disabled={!changed} onClick={() => ask({ kind: "discard" })}>
-                  <Glyph icon={RotateLeft01Icon} />
-                  <span>Descartar los cambios</span>
-                </Menu.Item>
-                <Menu.Separator className="menuLine" />
-                <Menu.Group>
-                  <Menu.GroupLabel className="menuLabel">Empezar con un ejemplo</Menu.GroupLabel>
-                  {Object.entries(examples).map(([id, example]) => (
-                    <Menu.Item
-                      key={id}
-                      className="menuItem"
-                      onClick={() => {
-                        edit(example.page)
-                        open("home")
-                        toast(`Ejemplo «${example.label}»`, { action: { label: "Deshacer", onClick: undo } })
-                      }}
-                    >
-                      <Glyph icon={Plant01Icon} />
-                      <span>{example.label}</span>
-                    </Menu.Item>
-                  ))}
-                </Menu.Group>
-                <Menu.Separator className="menuLine" />
-                <Menu.Item className="menuItem" onClick={() => signOut()}>
-                  <Glyph icon={Logout03Icon} />
-                  <span>
-                    Cerrar sesión
-                    <small>{person}</small>
-                  </span>
-                </Menu.Item>
-              </Menu.Popup>
-            </Menu.Positioner>
-          </Menu.Portal>
-        </Menu.Root>
-        <output className="status">{changed ? "Sin publicar" : "Publicada"}</output>
-        <span className="stretch" />
-        {historyTools}
-        {!narrow && (
-          <Tool
-            label={phone ? "Vista de escritorio" : "Vista de móvil"}
-            aria-pressed={phone}
-            onClick={() => setPhone(!phone)}
+    <Tooltip.Provider delay={500} closeDelay={0} timeout={300}>
+      <div className="studio">
+        <div className="toolbar">
+          <Menu.Root modal={false}>
+            <Menu.Trigger className="tool" aria-label="Más opciones">
+              <Glyph icon={MoreHorizontalIcon} />
+            </Menu.Trigger>
+            <Menu.Portal>
+              <Menu.Positioner className="menuPosition" sideOffset={6} align="start">
+                <Menu.Popup className="menu">
+                  <Menu.LinkItem className="menuItem" href="/" target="_blank">
+                    <Glyph icon={LinkSquare02Icon} />
+                    <span>Abrir la página publicada</span>
+                  </Menu.LinkItem>
+                  <Menu.Item className="menuItem" disabled={!changed} onClick={() => ask({ kind: "discard" })}>
+                    <Glyph icon={RotateLeft01Icon} />
+                    <span>Descartar los cambios</span>
+                  </Menu.Item>
+                  <Menu.Separator className="menuLine" />
+                  <Menu.Group>
+                    <Menu.GroupLabel className="menuLabel">Empezar con un ejemplo</Menu.GroupLabel>
+                    {Object.entries(examples).map(([id, example]) => (
+                      <Menu.Item
+                        key={id}
+                        className="menuItem"
+                        onClick={() => {
+                          edit(example.page)
+                          open("home")
+                          toast(`Ejemplo «${example.label}»`, { action: { label: "Deshacer", onClick: undo } })
+                        }}
+                      >
+                        <Glyph icon={Plant01Icon} />
+                        <span>{example.label}</span>
+                      </Menu.Item>
+                    ))}
+                  </Menu.Group>
+                  <Menu.Separator className="menuLine" />
+                  <Menu.Item className="menuItem" onClick={() => signOut()}>
+                    <Glyph icon={Logout03Icon} />
+                    <span>
+                      Cerrar sesión
+                      <small>{person}</small>
+                    </span>
+                  </Menu.Item>
+                </Menu.Popup>
+              </Menu.Positioner>
+            </Menu.Portal>
+          </Menu.Root>
+          <span className="stretch" />
+          {historyTools}
+          {!narrow && (
+            <Tool
+              label={phone ? "Vista de escritorio" : "Vista de móvil"}
+              aria-pressed={phone}
+              onClick={() => setPhone(!phone)}
+            >
+              <Morph icon={phone ? ComputerIcon : SmartPhone01Icon} />
+            </Tool>
+          )}
+          <button
+            type="button"
+            className="softButton"
+            onClick={() => {
+              if (narrow) setSheet(true)
+              else setPreview(!preview)
+            }}
           >
-            <Morph icon={phone ? ComputerIcon : SmartPhone01Icon} />
-          </Tool>
-        )}
-        <button
-          type="button"
-          className="softButton"
-          onClick={() => {
-            if (narrow) setSheet(true)
-            else setPreview(!preview)
-          }}
-        >
-          <Morph icon={narrow || preview ? PencilEdit02Icon : ViewIcon} />
-          {narrow || preview ? "Editar" : "Probar"}
-        </button>
-        {publishButton}
-      </div>
-      <div className="desk">
-        {!narrow && !preview && <aside className="desktopPanel">{inspector}</aside>}
-        <div className={phone && !narrow ? "canvas phone" : "canvas"} data-sheet={(narrow && sheet) || undefined}>
-          <PageView
-            page={page}
-            emojis={emojis}
-            framed
-            {...(!preview && {
-              onSelect: (part: string, item: string | undefined) => {
-                open(part, item, false)
-                setSheet(true)
-              },
-            })}
-          />
+            <Morph icon={narrow || preview ? PencilEdit02Icon : ViewIcon} />
+            {narrow || preview ? "Editar" : "Probar"}
+          </button>
+          {publishButton}
         </div>
+        <div className="desk">
+          {!narrow && !preview && <aside className="desktopPanel">{inspector}</aside>}
+          <div className={phone && !narrow ? "canvas phone" : "canvas"} data-sheet={(narrow && sheet) || undefined}>
+            <PageView
+              page={page}
+              emojis={emojis}
+              framed
+              {...(!preview && {
+                onSelect: (part: string, item: string | undefined) => {
+                  open(part, item, false)
+                  setSheet(true)
+                },
+              })}
+            />
+          </div>
+        </div>
+        <Drawer.Root open={narrow && sheet} onOpenChange={setSheet} swipeDirection="down">
+          <Drawer.VirtualKeyboardProvider>
+            <Drawer.Portal>
+              <Drawer.Backdrop className="editorVeil light" />
+              <Drawer.Viewport className="editorPlacement bottom">
+                <Drawer.Popup className="mobilePanel" ref={sheetPopup} initialFocus={sheetPopup}>
+                  <div className="grip" aria-hidden="true" />
+                  <div className="mobileTools">
+                    <Drawer.Close className="tool" aria-label="Ver la página">
+                      <Glyph icon={ViewIcon} />
+                    </Drawer.Close>
+                    <Drawer.Title>Editar página</Drawer.Title>
+                    <span className="stretch" />
+                    {historyTools}
+                    {publishButton}
+                  </div>
+                  <Drawer.Content className="drawerBody">{inspector}</Drawer.Content>
+                </Drawer.Popup>
+              </Drawer.Viewport>
+            </Drawer.Portal>
+          </Drawer.VirtualKeyboardProvider>
+        </Drawer.Root>
+        <AlertDialog.Root open={asking} onOpenChange={setAsking}>
+          <AlertDialog.Portal>
+            <AlertDialog.Backdrop className="editorVeil" />
+            <AlertDialog.Viewport className="editorPlacement">
+              <AlertDialog.Popup className="confirm">
+                {question.kind === "newer" ? (
+                  <>
+                    <AlertDialog.Title>Otra persona publicó antes</AlertDialog.Title>
+                    <AlertDialog.Description>
+                      La página cambió mientras la editabas. Puedes ver la versión publicada o poner la tuya en su
+                      lugar.
+                    </AlertDialog.Description>
+                    <div className="actions">
+                      <button
+                        type="button"
+                        className="softButton"
+                        onClick={() => {
+                          setSaved(question.newer)
+                          reset(question.newer.page)
+                          writeDraft(null)
+                          setAsking(false)
+                          open("home")
+                        }}
+                      >
+                        Ver la publicada
+                      </button>
+                      <button
+                        type="button"
+                        className="solid danger"
+                        onClick={() => {
+                          setSaved(question.newer)
+                          setAsking(false)
+                          void publish(question.newer.version)
+                        }}
+                      >
+                        Publicar la mía
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <AlertDialog.Title>¿Descartar los cambios?</AlertDialog.Title>
+                    <AlertDialog.Description>
+                      Volverás a la última página publicada. No podrás recuperar este borrador.
+                    </AlertDialog.Description>
+                    <div className="actions">
+                      <AlertDialog.Close className="softButton">Seguir editando</AlertDialog.Close>
+                      <button type="button" className="solid danger" onClick={discard}>
+                        Descartar
+                      </button>
+                    </div>
+                  </>
+                )}
+              </AlertDialog.Popup>
+            </AlertDialog.Viewport>
+          </AlertDialog.Portal>
+        </AlertDialog.Root>
+        <Toaster
+          position={narrow ? "top-center" : "bottom-center"}
+          offset={22}
+          mobileOffset={{ top: 64 }}
+          visibleToasts={2}
+        />
       </div>
-      <Drawer.Root open={narrow && sheet} onOpenChange={setSheet} swipeDirection="down">
-        <Drawer.Portal>
-          <Drawer.Backdrop className="editorVeil light" />
-          <Drawer.Viewport className="editorPlacement bottom">
-            <Drawer.Popup className="mobilePanel" initialFocus={sheetClose}>
-              <div className="grip" aria-hidden="true" />
-              <div className="mobileTools">
-                <Drawer.Close className="tool" aria-label="Ver la página" ref={sheetClose}>
-                  <Glyph icon={ViewIcon} />
-                </Drawer.Close>
-                <Drawer.Title>Editar página</Drawer.Title>
-                <span className="stretch" />
-                {historyTools}
-                {publishButton}
-              </div>
-              <Drawer.Content className="drawerBody">{inspector}</Drawer.Content>
-            </Drawer.Popup>
-          </Drawer.Viewport>
-        </Drawer.Portal>
-      </Drawer.Root>
-      <AlertDialog.Root open={asking} onOpenChange={setAsking}>
-        <AlertDialog.Portal>
-          <AlertDialog.Backdrop className="editorVeil" />
-          <AlertDialog.Viewport className="editorPlacement">
-            <AlertDialog.Popup className="confirm">
-              {question.kind === "newer" ? (
-                <>
-                  <AlertDialog.Title>Otra persona publicó antes</AlertDialog.Title>
-                  <AlertDialog.Description>
-                    La página cambió mientras la editabas. Puedes ver la versión publicada o poner la tuya en su lugar.
-                  </AlertDialog.Description>
-                  <div className="actions">
-                    <button
-                      type="button"
-                      className="softButton"
-                      onClick={() => {
-                        setSaved(question.newer)
-                        reset(question.newer.page)
-                        writeDraft(null)
-                        setAsking(false)
-                        open("home")
-                      }}
-                    >
-                      Ver la publicada
-                    </button>
-                    <button
-                      type="button"
-                      className="solid danger"
-                      onClick={() => {
-                        setSaved(question.newer)
-                        setAsking(false)
-                        void publish(question.newer.version)
-                      }}
-                    >
-                      Publicar la mía
-                    </button>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <AlertDialog.Title>¿Descartar los cambios?</AlertDialog.Title>
-                  <AlertDialog.Description>
-                    Volverás a la última página publicada. No podrás recuperar este borrador.
-                  </AlertDialog.Description>
-                  <div className="actions">
-                    <AlertDialog.Close className="softButton">Seguir editando</AlertDialog.Close>
-                    <button type="button" className="solid danger" onClick={discard}>
-                      Descartar
-                    </button>
-                  </div>
-                </>
-              )}
-            </AlertDialog.Popup>
-          </AlertDialog.Viewport>
-        </AlertDialog.Portal>
-      </AlertDialog.Root>
-      <Toaster
-        position={narrow ? "top-center" : "bottom-center"}
-        offset={22}
-        mobileOffset={{ top: 64 }}
-        visibleToasts={2}
-      />
-    </div>
+    </Tooltip.Provider>
   )
 }
