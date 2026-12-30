@@ -1,0 +1,316 @@
+/* A list with pictures has four forms. This file is after the templates, and it changes only the list. */
+/* The list has its own width in a template with columns, so its sizes come from that width and not from the page. */
+.shelf {
+  container-type: inline-size;
+}
+.pictures {
+  --mat: #fff;
+  --edge: 0 0 0 calc(var(--frame-width) + 0.5px) #16233026, 0 3px 5px 3px #16233024;
+  --frame-width: 5px;
+}
+.pictures .project {
+  gap: 20px;
+  justify-content: flex-start;
+  text-align: start;
+}
+.pictures .thumb {
+  flex: none;
+  width: 112px;
+  aspect-ratio: 1.34;
+}
+/* In a tall picture, the head of a person is above the center. */
+.pictures :is(.thumb, .window) img {
+  object-position: 50% 28%;
+}
+.words {
+  display: grid;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+.words > span {
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.words > .type {
+  font-size: 25px;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+.pictures.rows .words > small {
+  max-width: none;
+  margin: 0;
+  text-align: start;
+  text-wrap: pretty;
+  font-size: 15px;
+  line-height: 1.4;
+  letter-spacing: normal;
+}
+:is(.index, .market) .words > .type {
+  font-size: 22px;
+}
+.index .words > .type {
+  font-weight: 700;
+}
+.bill .words > .type {
+  font-size: clamp(22px, 4.1cqw, 32px);
+  line-height: 0.95;
+}
+.sky [data-look="list"] .words > span {
+  font-size: 19px;
+}
+
+/* Paper prints. A window shows them too where no pointer can change its picture. */
+.pictures:is([data-look="prints"], [data-look="window"]) .project {
+  gap: 27px;
+  padding: 15px 14px;
+}
+#view .pictures:is([data-look="prints"], [data-look="window"]) .thumb {
+  width: 124px;
+  aspect-ratio: 1.3;
+  overflow: visible;
+  border-radius: var(--corner, 1px);
+  rotate: -2.4deg;
+  box-shadow:
+    0 0 0 var(--frame-width) var(--mat),
+    var(--edge);
+  transition: rotate 260ms var(--out);
+}
+#view .pictures:is([data-look="prints"], [data-look="window"]) .project:nth-of-type(even) .thumb {
+  rotate: 1.7deg;
+}
+#view .pictures:is([data-look="prints"], [data-look="window"]) .project:nth-of-type(3n) .thumb {
+  rotate: -1.2deg;
+}
+.pictures:is([data-look="prints"], [data-look="window"]) .thumb::after {
+  display: none;
+}
+.sky .pictures:is([data-look="prints"], [data-look="window"]) {
+  padding: 13px 12px;
+}
+:is(.inks, .bill) .pictures {
+  --mat: var(--paper);
+  --corner: 0px;
+  --edge: 0 0 0 calc(var(--frame-width) + 1.5px) var(--ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  #view .pictures[data-look="prints"] .project:hover .thumb {
+    rotate: 0deg;
+  }
+}
+#view .pictures[data-look="prints"] .project:focus-visible .thumb {
+  rotate: 0deg;
+}
+
+/* A mosaic has rows of three, and its first pictures are larger if three do not divide the number. */
+.pictures[data-look="mosaic"] {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  margin-inline: -8px;
+}
+.pictures[data-look="mosaic"] .project {
+  grid-column: span 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  align-content: start;
+  align-items: start;
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 8px 8px 14px;
+  border: 0;
+}
+.pictures[data-look="mosaic"] .project::before {
+  inset: 0;
+}
+.pictures[data-look="mosaic"]
+  .project:where(
+    :first-child:nth-last-child(3n + 2),
+    :first-child:nth-last-child(3n + 2) + *,
+    :first-child:nth-last-child(3n + 1),
+    :first-child:nth-last-child(3n + 1) ~ :nth-child(-n + 4)
+  ) {
+  grid-column: span 3;
+}
+.pictures[data-look="mosaic"] .project:only-child {
+  grid-column: 1/-1;
+}
+.pictures[data-look="mosaic"] .thumb {
+  width: 100%;
+  aspect-ratio: 1.5;
+}
+.pictures[data-look="mosaic"] .project:only-child .thumb {
+  aspect-ratio: 2.1;
+}
+/* The picture says enough, and a long word needs the width. */
+.pictures[data-look="mosaic"] .arr {
+  display: none;
+}
+:is(.sky, .garden, .inks) .pictures[data-look="mosaic"] .type {
+  font-size: clamp(18px, 3.8cqw, 25px);
+}
+/* The pictures start at the edge of the text around them. A sheet of paper has its own margin. */
+.sky .pictures[data-look="mosaic"] {
+  margin-inline: 0;
+  padding: 12px;
+}
+
+.window {
+  display: none;
+}
+@container (max-width:530px) {
+  .pictures .project {
+    gap: 14px;
+  }
+  .pictures .thumb {
+    width: 88px;
+    aspect-ratio: 1.2;
+  }
+  .words > .type {
+    font-size: clamp(17px, 5.5cqw, 20px);
+  }
+  :is(.index, .market) .words > .type {
+    font-size: clamp(16px, 5.2cqw, 19px);
+  }
+  .bill .words > .type {
+    font-size: clamp(19px, 6.3cqw, 23px);
+  }
+  .sky [data-look="list"] .words > span {
+    font-size: clamp(16px, 4.7cqw, 17px);
+  }
+  .pictures:is([data-look="prints"], [data-look="window"]) {
+    --frame-width: 4px;
+  }
+  .pictures:is([data-look="prints"], [data-look="window"]) .project {
+    gap: 19px;
+    padding: 13px 8px 13px 12px;
+  }
+  .sky .pictures:is([data-look="prints"], [data-look="window"]) {
+    padding: 8px 6px;
+  }
+  #view .pictures:is([data-look="prints"], [data-look="window"]) .thumb {
+    width: 96px;
+    aspect-ratio: 1.12;
+  }
+  /* Two in a row. An odd number starts with one large picture. */
+  .pictures[data-look="mosaic"] {
+    gap: 4px;
+    margin-inline: -6px;
+  }
+  :is(.sky, .garden, .inks) .pictures[data-look="mosaic"] .type {
+    font-size: clamp(16px, 5.5cqw, 20px);
+  }
+  .pictures[data-look="mosaic"] .project {
+    grid-column: span 3;
+    padding: 6px 6px 12px;
+  }
+  .pictures[data-look="mosaic"] .project:first-child:nth-last-child(odd) {
+    grid-column: 1/-1;
+  }
+  .pictures[data-look="mosaic"] .thumb {
+    width: 100%;
+    aspect-ratio: 1.25;
+  }
+  .pictures[data-look="mosaic"] .project:first-child:nth-last-child(odd) .thumb {
+    aspect-ratio: 1.75;
+  }
+}
+
+@container (max-width:320px) {
+  .pictures:is([data-look="prints"], [data-look="window"]) .project {
+    gap: 15px;
+    padding-inline: 10px 4px;
+  }
+  #view .pictures:is([data-look="prints"], [data-look="window"]) .thumb {
+    width: 76px;
+  }
+}
+
+/* One large picture, which follows the pointer and the focus. */
+@media (hover: hover) and (pointer: fine) {
+  @container (min-width:531px) {
+    .pictures.pictures[data-look="window"] {
+      display: grid;
+      grid-template-columns: 46fr 54fr;
+      column-gap: 14px;
+      min-height: 400px;
+    }
+    .sky .pictures[data-look="window"] {
+      padding: 14px;
+    }
+    #view .window {
+      grid-area: 1/1 / span var(--rows);
+      position: sticky;
+      top: 14px;
+      align-self: start;
+      display: block;
+      width: 100%;
+      height: 100%;
+      min-height: 320px;
+      max-height: min(620px, calc(var(--frame, 100vh) - 28px));
+      overflow: hidden;
+      border-radius: max(0px, calc(var(--r) - 1px));
+      cursor: zoom-in;
+    }
+    #view .window:active {
+      transform: scale(0.992);
+    }
+    .window::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      border-radius: inherit;
+      box-shadow: inset 0 0 0 1px #1215121a;
+    }
+    /* The picture that leaves stays below until the new one covers it, so the paper never shows between them. */
+    .window > span {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0s 280ms;
+    }
+    .window > [data-front] {
+      z-index: 1;
+      opacity: 1;
+      transition: opacity 280ms ease;
+    }
+    #view .window img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.045);
+      transition: transform 0s 280ms;
+    }
+    #view .window > [data-front] img {
+      transform: none;
+      transition: transform 700ms var(--out);
+    }
+    .pictures[data-look="window"] .project.project {
+      grid-column: 2;
+      width: 100%;
+      min-height: 62px;
+      margin: 0;
+      padding: 14px 12px;
+      border: 0;
+    }
+    .pictures[data-look="window"] .project.project + .project {
+      border-top: 1px solid var(--line);
+    }
+    #view .pictures[data-look="window"] .thumb,
+    .pictures[data-look="window"] .project:not(:focus-visible)::before {
+      display: none;
+    }
+    .pictures[data-look="window"] .project > :is(.words, svg) {
+      transition: color 160ms ease;
+    }
+    .pictures[data-look="window"] .project:not([data-front]) > :is(.words, svg) {
+      color: var(--soft);
+    }
+    .pictures[data-look="window"] .project[data-front] > svg {
+      color: var(--accent);
+    }
+  }
+}

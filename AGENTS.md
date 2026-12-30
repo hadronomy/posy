@@ -25,6 +25,9 @@
   is in a portal, so it gets no style from the panel.
 - `Ending.tsx` is the end of the page and its way back to the top. A new template needs an object in `Figure` and a way
   to leave in `flights`. A page without `ending` has the object of its template.
+- `Pictures.tsx` has the four forms of a list with pictures, and `pictures.css` draws them for each template. A block
+  without `look` has the form of its template. The form `window` needs a pointer, so a phone shows `prints` for it.
+- `editor.css` also reaches the page in the preview. Do not give a class of the editor a name that the page uses.
 - A flight is a copy in `#view`, not in `#stage`, because `#stage` is a container and holds a fixed element in it.
   The person can stop each flight with a scroll, a touch or a key.
 - The writer loads after the editor. Do not import `writer/Writer.tsx` or Tiptap from another file.

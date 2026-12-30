@@ -775,7 +775,7 @@
   }
 }
 /* A small piece of the page. The colors come from it, and the sizes are for this place. */
-.endings .sample {
+.looksGrid .sample {
   display: grid;
   place-content: center;
   height: 84px;
@@ -786,7 +786,7 @@
   color: var(--ink);
   letter-spacing: normal;
 }
-.endings .sample.sky {
+.looksGrid .sample.sky {
   background: var(--mount);
 }
 .endings .sample :is(.figure, .face) {
@@ -811,6 +811,82 @@
   position: relative;
   inset: auto;
   zoom: 0.8;
+}
+.lookField {
+  margin-top: 26px;
+}
+.looks .sample {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  align-items: stretch;
+  padding: 9px;
+}
+.miniature {
+  display: grid;
+  gap: 4px;
+  min-height: 0;
+  padding: 6px;
+  border-radius: min(var(--r), 7px);
+  background: var(--paper);
+}
+.miniature > span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 0;
+}
+/* Two lines in place of a title and its second text. */
+.miniature:not([data-look="mosaic"]) > span::after {
+  content: "";
+  flex: 1;
+  height: 9px;
+  margin-right: 18%;
+  background:
+    linear-gradient(var(--ink), var(--ink)) 0 0/100% 3px no-repeat,
+    linear-gradient(var(--soft), var(--soft)) 0 100%/62% 2px no-repeat;
+}
+.looks .miniature img {
+  flex: none;
+  width: 23px;
+  height: 15px;
+  aspect-ratio: auto;
+  object-fit: cover;
+  object-position: 50% 28%;
+  border-radius: min(var(--r), 2px);
+}
+.looks [data-look="window"] img {
+  width: 46%;
+  height: 100%;
+  border-radius: min(var(--r), 4px);
+}
+.miniature[data-look="window"] > span::after {
+  height: 38px;
+  margin-right: 8%;
+  background: repeating-linear-gradient(var(--ink) 0 3px, transparent 3px 11.66px);
+}
+.looks [data-look="prints"] img {
+  width: 27px;
+  height: 21px;
+  border: 2px solid white;
+  border-radius: 1px;
+  outline: 0;
+  box-shadow: 0 1px 2px #16233055;
+  rotate: -4deg;
+}
+.looks [data-look="prints"] > :nth-child(even) img {
+  rotate: 3deg;
+}
+.miniature[data-look="mosaic"] {
+  grid-template: minmax(0, 3fr) minmax(0, 2fr) / repeat(6, minmax(0, 1fr));
+}
+.miniature[data-look="mosaic"] > span {
+  grid-column: span 2;
+}
+.miniature[data-look="mosaic"] > :nth-child(-n + 2) {
+  grid-column: span 3;
+}
+.looks [data-look="mosaic"] img {
+  width: 100%;
+  height: 100%;
 }
 .palette {
   display: flex;

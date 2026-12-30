@@ -1219,9 +1219,6 @@ header {
   z-index: -1;
   border-radius: var(--r);
 }
-.sky .project {
-  column-gap: clamp(12px, 2.4cqw, 16px);
-}
 .sky .row::before {
   border-radius: 13px;
 }
@@ -1797,13 +1794,15 @@ header {
 }
 .slot time {
   color: var(--accent);
+  /* The titles below each other start at one line. */
+  min-width: 2.9em;
+  text-align: start;
 }
-.project .thumb {
-  width: 88px;
-  aspect-ratio: 1.4;
-  flex: none;
+/* A row without a place keeps its title beside the hour. */
+.slot > span {
+  margin-inline-end: auto;
+  text-align: start;
 }
-.project small,
 .slot small {
   max-width: 30%;
 }
@@ -1817,8 +1816,7 @@ header {
     align-items: center;
     gap: 16px;
   }
-  .products .thumb,
-  .project .thumb {
+  .products .thumb {
     width: 69px;
     flex: none;
     aspect-ratio: 1.15;
@@ -1828,25 +1826,21 @@ header {
     margin: 0;
     font-size: 15px;
   }
-  .slot,
-  .project {
+  .slot {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     gap: 2px 12px;
   }
-  .slot time,
-  .project .thumb {
+  .slot :is(time, span:not(:has(+ small))) {
     grid-row: 1/3;
   }
-  .slot small,
-  .project small {
+  .slot small {
     grid-column: 2;
     max-width: none !important;
     margin: 0;
     text-align: left;
   }
-  .slot .arr,
-  .project .arr {
+  .slot .arr {
     grid-row: 1/3;
     grid-column: 3;
   }
@@ -2259,9 +2253,6 @@ header {
   }
   .index .row {
     gap: 12px;
-  }
-  .index .project .thumb {
-    width: 64px;
   }
 }
 @container (max-width:760px) {

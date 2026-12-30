@@ -2,13 +2,14 @@
 
 import { useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react"
 
-import { Cards, Feature, Note, Picture as Print, Section, type BlockContext, type Popup } from "./Blocks"
+import { Cards, Feature, Note, Section, type BlockContext, type Popup } from "./Blocks"
 import type { Emojis } from "./emoji"
 import { Ending, Near } from "./Ending"
 import { imageSources } from "./images"
 import { Icon, NetworkIcon, Seal } from "./marks"
 import { useMotion } from "./motion"
 import { Prose } from "./Prose"
+import { Print } from "./Print"
 import { networkIds, networks, type Block, type Page, type Picture } from "./schema"
 import { variantOf, type Variant } from "./templates"
 import { EmojiContext, Text } from "./Text"

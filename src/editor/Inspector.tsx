@@ -28,6 +28,7 @@ import { EndingPicker } from "./EndingPicker"
 import { Field, LinkField } from "./Field"
 import { blockSpecs, itemSpecs, summary, type FieldSpec } from "./fields"
 import { ImageField } from "./ImageField"
+import { LookPicker } from "./LookPicker"
 import { Morph } from "./Morph"
 import { Options } from "./Options"
 import { PictureEditor } from "./PictureEditor"
@@ -441,6 +442,7 @@ function BlockPanel({ block, ...props }: InspectorProps & { block: Block }) {
         set={(key, next, session) => replace({ ...block, [key]: next } as Block, `${block.id}.${key}`, session)}
       />
       {"items" in block && <Items {...{ block, item, problem, open, replace, removed }} />}
+      {block.type === "projects" && <LookPicker page={page} block={block} set={replace} />}
       <div className="blockActions">
         <button type="button" className="softButton" onClick={() => replace({ ...block, hidden: !block.hidden })}>
           <Morph icon={block.hidden ? ViewIcon : ViewOffSlashIcon} />

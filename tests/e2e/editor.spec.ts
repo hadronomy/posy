@@ -153,6 +153,20 @@ test("the end of the page has four forms, and the trial goes to the top", async 
   await expect(page.locator(".flight")).toHaveCount(0)
 })
 
+test("a list with pictures has four forms", async ({ app, page, request }) => {
+  await app.put({ ...examples.personal.page, template: "sky" })
+  await signIn(page)
+  await page.locator("#stage #proyectos h2").click()
+  const forms = page.locator(".looks")
+  await expect(forms.getByRole("button")).toHaveCount(4)
+  await expect(forms.getByRole("button", { name: /^Ventana/ })).toHaveAttribute("aria-pressed", "true")
+  await forms.getByRole("button", { name: /^Mosaico/ }).click()
+  await expect(page.locator("#stage .pictures")).toHaveAttribute("data-look", "mosaic")
+  await page.getByRole("button", { name: "Publicar" }).click()
+  await expect(page.getByText("Página publicada")).toBeVisible()
+  expect(await (await request.get("/")).text()).toContain('data-look="mosaic"')
+})
+
 test("a network takes the name of an account", async ({ page }) => {
   await signIn(page)
   await page.getByRole("button", { name: /^Redes sociales/ }).click()

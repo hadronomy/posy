@@ -97,7 +97,12 @@ const CardsBlock = z.object({
     .max(4),
 })
 const LinksBlock = list("links", { title: title(), detail: text(limits.detail), url: link })
-const ProjectsBlock = list("projects", { title: title(), detail: text(limits.detail), image: ImageRef })
+export const looks = ["window", "prints", "mosaic", "list"] as const
+export type Look = (typeof looks)[number]
+const ProjectsBlock = list("projects", { title: title(), detail: text(limits.detail), image: ImageRef }).extend({
+  /** The form of the list. Without it, the template decides. */
+  look: z.enum(looks).optional(),
+})
 const ProductsBlock = list("products", {
   title: title(),
   price: text(limits.price),

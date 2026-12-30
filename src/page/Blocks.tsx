@@ -1,12 +1,13 @@
 import type { ReactNode } from "react"
 
 import { Icon, NetworkIcon, PlayIcon, Sign } from "./marks"
-import { imageSources } from "./images"
 import { hostOf, networkOf } from "./links"
-import type { Block, BlockOf, ImageRef } from "./schema"
+import type { Block, BlockOf } from "./schema"
 import type { TemplateId } from "./templates"
 
 import { plainOf } from "./markup"
+import { Print } from "./Print"
+import { Pictures } from "./Pictures"
 import { Prose } from "./Prose"
 import { Text } from "./Text"
 
@@ -21,10 +22,6 @@ export interface BlockContext {
   readonly plain: boolean
   /** Opens a popup. The focus goes back to `trigger` after it. */
   readonly open: (popup: Popup, trigger: HTMLElement) => void
-}
-
-export function Picture({ image, sizes = "(max-width: 700px) 92vw, 640px" }: { image: ImageRef; sizes?: string }) {
-  return <img alt="" className="print" loading="lazy" decoding="async" {...imageSources(image, sizes)} />
 }
 
 const visible = <Item extends { readonly hidden?: boolean | undefined }>(items: ReadonlyArray<Item>) =>
@@ -72,7 +69,7 @@ export function Feature({
   const inside = (
     <>
       <span className="thumb">
-        <Picture image={block.image} />
+        <Print image={block.image} />
       </span>
       <span className="copy">
         <span className="type">
@@ -199,7 +196,7 @@ function Items({
   block,
   context,
 }: {
-  block: Exclude<Block, BlockOf<"feature" | "note" | "cards">>
+  block: Exclude<Block, BlockOf<"feature" | "note" | "cards" | "projects">>
   context: BlockContext
 }) {
   switch (block.type) {
@@ -216,29 +213,6 @@ function Items({
           )}
           <LinkIcon url={item.url} />
         </Link>
-      ))
-    case "projects":
-      return visible(block.items).map((item) => (
-        <button
-          type="button"
-          key={item.id}
-          className="row project"
-          data-item={item.id}
-          onClick={(event) => context.open({ kind: "photo", id: item.id }, event.currentTarget)}
-        >
-          <span className="thumb">
-            <Picture image={item.image} sizes="100px" />
-          </span>
-          <span>
-            <Text>{item.title}</Text>
-          </span>
-          {item.detail && (
-            <small>
-              <Text>{item.detail}</Text>
-            </small>
-          )}
-          <Icon name="right" />
-        </button>
       ))
     case "programme":
       return visible(block.items).map((item) => (
@@ -274,7 +248,7 @@ function Items({
               onClick={(event) => context.open({ kind: "product", item }, event.currentTarget)}
             >
               <span className="thumb">
-                <Picture image={item.image} sizes="(max-width: 530px) 80px, 300px" />
+                <Print image={item.image} sizes="(max-width: 530px) 80px, 300px" />
               </span>
               <span className="itemline">
                 <span>
@@ -298,7 +272,7 @@ function Items({
             return item.url ? (
               <Link key={item.id} url={item.url} className="tile" data-item={item.id}>
                 <span className="thumb">
-                  <Picture image={item.image} />
+                  <Print image={item.image} />
                   {player && (
                     <span className="player">
                       <PlayIcon />
@@ -322,7 +296,7 @@ function Items({
                 onClick={(event) => context.open({ kind: "photo", id: item.id }, event.currentTarget)}
               >
                 <span className="thumb">
-                  <Picture image={item.image} />
+                  <Print image={item.image} />
                 </span>
                 <span className="line">
                   <span className="caption">
@@ -347,7 +321,7 @@ export function Section({
   index: number
   context: BlockContext
 }) {
-  const rows = block.type === "links" || block.type === "projects" || block.type === "programme"
+  const rows = block.type === "links" || block.type === "programme"
   return (
     <section className="group" id={block.id} data-part={block.id}>
       <Heading
@@ -356,9 +330,13 @@ export function Section({
         total={block.items.filter((item) => !item.hidden).length}
         context={context}
       />
-      <div className={rows ? "body rows" : "body"}>
-        <Items block={block} context={context} />
-      </div>
+      {block.type === "projects" ? (
+        <Pictures block={block} context={context} />
+      ) : (
+        <div className={rows ? "body rows" : "body"}>
+          <Items block={block} context={context} />
+        </div>
+      )}
     </section>
   )
 }

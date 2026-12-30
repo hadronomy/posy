@@ -11,6 +11,7 @@ import { endingOf, linesOf } from "@/page/Ending"
 import { examples } from "@/page/examples"
 import { imageUrl, widths } from "@/page/images"
 import { isLink, shortOf, toLink, toProfile } from "@/page/links"
+import { lookOf } from "@/page/Pictures"
 import { plainOf, readProse, writeProse, type Line } from "@/page/markup"
 import { Page } from "@/page/schema"
 
@@ -23,6 +24,13 @@ describe("page", () => {
     const page = { ...examples.personal.page, ending: "portrait" as const }
     expect(endingOf(page)).toBe("portrait")
     expect(endingOf({ ...page, picture: { ...page.picture, image: "" } })).toBeUndefined()
+  })
+
+  it("takes the form of a list with pictures from the template, until a person selects one", () => {
+    const block = { type: "projects" as const, id: "p", heading: "Proyectos", items: [] }
+    expect(lookOf(block, "sky")).toBe("window")
+    expect(lookOf(block, "garden")).toBe("list")
+    expect(lookOf({ ...block, look: "mosaic" }, "sky")).toBe("mosaic")
   })
 
   it.each([

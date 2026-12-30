@@ -1,4 +1,5 @@
 import { examples } from "@/page/examples"
+import { looks } from "@/page/schema"
 import { templateIds } from "@/page/templates"
 
 import { expect, test } from "./app"
@@ -259,3 +260,88 @@ for (const template of templateIds)
     }
     expect(wrong).toEqual([])
   })
+
+const pictures = {
+  ...examples.shop.page,
+  blocks: [
+    {
+      type: "projects" as const,
+      id: "pilares",
+      heading: "Los pilares",
+      items: [
+        { id: "a", title: "Alimentación antiinflamatoria", detail: "Nutrición", image: "art/venice" as const },
+        { id: "b", title: "Movimiento", detail: "", image: "art/woman-parasol" as const },
+        { id: "c", title: "Buen descanso", detail: "", image: "art/lemons" as const },
+        { id: "d", title: "Suplementos", detail: "Nourish, Restore y Advance", image: "art/park" as const },
+        { id: "e", title: "Digestión", detail: "Física y mental", image: "art/two-pears" as const },
+      ],
+    },
+  ],
+}
+
+for (const template of templateIds)
+  test(`${template} keeps the titles beside their pictures and each word in one line`, async ({ app, page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    const wrong: string[] = []
+    for (const look of looks) {
+      await app.put({ ...pictures, template, blocks: pictures.blocks.map((block) => ({ ...block, look })) })
+      await page.goto("/")
+      await page.evaluate(() => document.fonts.ready.then(() => undefined))
+      for (const width of [320, 390, 600, 750, 1180]) {
+        await page.setViewportSize({ width, height: 820 })
+        const found = await page.evaluate((columns) => {
+          const faults: string[] = []
+          const titles = [...document.querySelectorAll<HTMLElement>(".words > span")]
+          const starts = new Set(titles.map((title) => Math.round(title.getBoundingClientRect().left)))
+          if (!columns && starts.size > 1) faults.push(`the titles start at ${[...starts].join(", ")}`)
+          for (const title of titles)
+            for (const word of (title.textContent ?? "").matchAll(/\S+/g)) {
+              const text = document.createTreeWalker(title, NodeFilter.SHOW_TEXT).nextNode()
+              if (!text) continue
+              const range = document.createRange()
+              range.setStart(text, word.index)
+              range.setEnd(text, word.index + word[0].length)
+              if (new Set([...range.getClientRects()].map((line) => Math.round(line.top))).size > 1)
+                faults.push(`"${word[0]}" is in two lines`)
+            }
+          const wide = document.documentElement.scrollWidth - innerWidth
+          if (wide > 0) faults.push(`${wide} px too wide`)
+          return faults
+        }, look === "mosaic")
+        wrong.push(...found.map((fault) => `${look} at ${width}: ${fault}`))
+      }
+    }
+    expect(wrong).toEqual([])
+  })
+
+test("the large picture follows the pointer and the keyboard, and opens its photo", async ({ app, page }) => {
+  await app.put({ ...pictures, template: "sky" })
+  await page.goto("/")
+  const row = (name: string) => page.getByRole("button", { name })
+  const front = page.locator(".window > [data-front] img")
+  await expect(front).toHaveAttribute("src", /venice/)
+  await row("Movimiento").hover()
+  await expect(front).toHaveAttribute("src", /woman-parasol/)
+  // The picture stays when the pointer leaves the list.
+  await page.locator("h2").hover()
+  await expect(front).toHaveAttribute("src", /woman-parasol/)
+  // A pointer that only crosses a row changes nothing.
+  await row("Suplementos").hover()
+  await expect(front).toHaveAttribute("src", /park/)
+  await page.evaluate(() => {
+    const crossed = document.querySelectorAll(".row")[4]
+    crossed?.dispatchEvent(new PointerEvent("pointerover", { bubbles: true }))
+    crossed?.dispatchEvent(new PointerEvent("pointerout", { bubbles: true }))
+  })
+  await page.waitForTimeout(200)
+  await expect(front).toHaveAttribute("src", /park/)
+  await row("Buen descanso").focus()
+  await expect(front).toHaveAttribute("src", /lemons/)
+  await page.locator(".window").click()
+  await expect(page.getByRole("dialog")).toContainText("Buen descanso")
+  await page.keyboard.press("Escape")
+  await expect(row("Buen descanso")).toBeFocused()
+  await page.setViewportSize({ width: 390, height: 780 })
+  await expect(page.locator(".window")).toBeHidden()
+  await expect(page.locator(".pictures .thumb").first()).toBeVisible()
+})

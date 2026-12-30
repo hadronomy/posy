@@ -4,6 +4,7 @@ import type { ReactNode } from "react"
 import "@/page/fonts.css"
 import "@/page/templates.css"
 import "@/page/ending.css"
+import "@/page/pictures.css"
 import "@/page/popups.css"
 import "@/page/motion.css"
 
