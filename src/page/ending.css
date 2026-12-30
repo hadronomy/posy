@@ -167,6 +167,8 @@ footer:has([data-kind="name"]) {
   font-weight: 400;
   line-height: 1;
   letter-spacing: -0.035em;
+  /* The size comes from a width in `em`. On Linux, letters with whole pixels do not grow in proportion. */
+  text-rendering: geometricPrecision;
   text-align: center;
   color: var(--ink);
   transform-origin: 0 0;
