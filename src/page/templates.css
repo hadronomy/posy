@@ -460,15 +460,6 @@ header {
   font-size: 14px;
   font-weight: 400;
 }
-footer {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 16px;
-  font-size: 14px;
-  color: var(--soft);
-  margin-top: 22px;
-}
 .back {
   min-height: 44px;
   gap: 8px;
@@ -692,15 +683,6 @@ footer {
 }
 .sky .note {
   background: var(--tint);
-}
-.sky footer {
-  margin: 0;
-  justify-content: center;
-}
-.sky footer button {
-  background: var(--paper);
-  padding: 0 16px;
-  border-radius: 12px;
 }
 .sky .auth {
   padding: 40px 36px 26px;
@@ -1172,9 +1154,6 @@ footer {
   }
   .row small {
     max-width: 38%;
-  }
-  footer {
-    margin-top: 6px;
   }
   .group {
     margin-top: 6px;

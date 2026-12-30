@@ -23,6 +23,10 @@
 - `motion.css` moves the paths of an icon by their order, so look at each icon again after an update of Hugeicons.
 - A task over the editor is a `Tray`: a dialog in a wide window, and a sheet above the keyboard on a phone. Its content
   is in a portal, so it gets no style from the panel.
+- `Ending.tsx` is the end of the page and its way back to the top. A new template needs an object in `Figure` and a way
+  to leave in `flights`. A page without `ending` has the object of its template.
+- A flight is a copy in `#view`, not in `#stage`, because `#stage` is a container and holds a fixed element in it.
+  The person can stop each flight with a scroll, a touch or a key.
 - The writer loads after the editor. Do not import `writer/Writer.tsx` or Tiptap from another file.
 - A hidden block must not reach the browser of a visitor.
 - Do not load anything from another server.

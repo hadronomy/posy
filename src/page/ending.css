@@ -1,0 +1,333 @@
+/* The end of the page. The rules for `.figure` and `.face` also draw the copy that flies over the page. */
+footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  container-type: inline-size;
+  padding: 34px 0 max(10px, env(safe-area-inset-bottom));
+}
+.ending {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  max-width: 100%;
+  padding: 10px 18px;
+  border-radius: 14px;
+}
+:is(.ending, .ticket) .label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 26px;
+  font-size: 15px;
+  font-weight: 550;
+  line-height: 1.2;
+}
+.ending .label svg {
+  width: 17px;
+  height: 17px;
+}
+#view .ending:active {
+  background: none;
+}
+/* The words stand on paper, because a person can put any picture behind them. */
+.sky .ending:not([data-kind="name"]) .label {
+  padding: 5px 14px 5px 16px;
+  border-radius: 12px;
+  background: var(--paper);
+}
+
+.figure {
+  display: block;
+  transition: transform 260ms var(--out);
+}
+.wake {
+  display: block;
+}
+.figure svg {
+  display: block;
+  width: 76px;
+  height: auto;
+  overflow: visible;
+  color: var(--accent);
+}
+.sky .figure path:first-child {
+  fill: var(--paper);
+}
+.sky .figure path:last-child {
+  fill: var(--accent);
+}
+.sky .figure svg {
+  filter: drop-shadow(0 5px 7px #0d1f3340);
+}
+.garden .figure svg {
+  width: 80px;
+}
+.market .figure svg {
+  width: 62px;
+}
+/* A line with the sun behind it. The cut is only below, so the sun can leave above. */
+.inks .wake {
+  width: 116px;
+  height: 58px;
+  clip-path: inset(-200vh -100vw 0);
+  border-bottom: 1.5px solid var(--ink);
+}
+.inks .figure svg {
+  width: 116px;
+}
+.index .figure svg {
+  width: 34px;
+  color: var(--ink);
+}
+.index .figure path + path {
+  opacity: 0.32;
+}
+.index .car {
+  fill: var(--accent);
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+/* The ticket comes out of a slot, and its lower edge is torn. */
+.ticket {
+  --tooth: 11px;
+  display: block;
+  padding: 15px 26px calc(14px + var(--tooth));
+  background: var(--ink);
+  color: var(--paper);
+  mask:
+    linear-gradient(#000 0 0) top/100% calc(100% - var(--tooth) + 0.5px) no-repeat,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 100%/22px var(--tooth) round
+      no-repeat;
+}
+.ticket .label {
+  gap: 12px;
+  font-family: var(--f);
+  font-size: 29px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.ticket .label svg,
+.ticket > svg {
+  width: 25px;
+  height: 25px;
+  color: inherit;
+  stroke-width: 3;
+}
+
+.face {
+  display: block;
+  position: relative;
+  width: 66px;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
+}
+.face.logo {
+  border-radius: 24%;
+  background: #fff;
+}
+.face.logo img {
+  object-fit: contain;
+  padding: 10%;
+  transform: none !important;
+}
+.face.stamp {
+  width: 58px;
+  aspect-ratio: 90/106;
+  border-radius: 0;
+}
+.sky .face:not(.stamp) {
+  outline: 3px solid var(--paper);
+}
+
+.ending[data-kind="name"] {
+  width: 100%;
+  gap: 8px;
+  padding-inline: 0;
+}
+.sky .ending[data-kind="name"] {
+  --side: 20px;
+  padding: 22px var(--side) 18px;
+  border-radius: 22px;
+  background: var(--paper);
+}
+footer:has([data-kind="name"]) {
+  justify-items: stretch;
+}
+.closing {
+  display: block;
+  width: max-content;
+  font-family: var(--f);
+  font-size: min(168px, (100cqi - 2 * var(--side, 0px)) * 0.985 / var(--wide));
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  text-align: center;
+  color: var(--ink);
+  transform-origin: 0 0;
+}
+.bill .closing {
+  text-transform: uppercase;
+}
+.closing > span {
+  display: block;
+  white-space: nowrap;
+}
+
+.flight {
+  position: fixed;
+  z-index: 30;
+  margin: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+/* The line goes down with the page, so the cut goes down too. */
+.inks .flight .wake {
+  animation: open 220ms 170ms ease-in forwards;
+}
+@keyframes open {
+  to {
+    clip-path: inset(-200vh -100vw -80px);
+  }
+}
+.face.flight,
+.closing.flight {
+  transform-origin: 0 0;
+}
+
+.near {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 10px 20px -10px #0d1b1780;
+}
+#view .near {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(20px) scale(0.94);
+  transition:
+    transform 180ms var(--out),
+    opacity 140ms ease-out,
+    visibility 0s 180ms;
+}
+#view .near[data-on] {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition:
+    transform 280ms var(--out),
+    opacity 160ms ease-out;
+}
+#view .near[data-on]:active {
+  background: var(--paper);
+  transform: scale(0.95);
+}
+#view[data-framed] .near {
+  position: absolute;
+}
+.near .icon {
+  width: 20px;
+  height: 20px;
+}
+.near .ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.near circle {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  stroke-dasharray: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ending:hover .figure {
+    transform: translateY(-5px);
+  }
+}
+#top {
+  outline: none;
+}
+/* The object wakes while the end of the page comes into view. Without this feature, it is only there. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    footer .wake {
+      animation: linear both;
+      animation-timeline: --end;
+      animation-range: entry 0% entry 100%;
+    }
+    .sky footer .wake {
+      animation-name: glide;
+    }
+    .garden footer .wake {
+      animation-name: bloom;
+    }
+    .market footer .wake {
+      animation-name: drop;
+    }
+    .bill footer .figure:not(.flight) {
+      clip-path: inset(0 -20% -20%);
+    }
+    .bill footer .wake {
+      animation-name: print;
+    }
+    .inks footer .wake svg,
+    .index footer .car {
+      animation: rise linear both;
+      animation-timeline: --end;
+      animation-range: entry 0% entry 100%;
+    }
+    .index footer .car {
+      animation-name: descend;
+    }
+    footer {
+      view-timeline: --end;
+    }
+  }
+}
+@keyframes glide {
+  from {
+    transform: translate(-96px, 34px) rotate(-20deg);
+  }
+}
+@keyframes bloom {
+  from {
+    transform: scale(0.3) rotate(-120deg);
+  }
+}
+@keyframes drop {
+  from {
+    transform: translateY(-26px) rotate(24deg);
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(54px);
+  }
+}
+@keyframes descend {
+  from {
+    transform: translateY(-50px);
+  }
+}
+@keyframes print {
+  from {
+    transform: translateY(-88%);
+  }
+}

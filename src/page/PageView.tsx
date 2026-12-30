@@ -4,6 +4,7 @@ import { useRef, useState, type CSSProperties, type MouseEvent, type ReactNode }
 
 import { Cards, Feature, Note, Picture as Print, Section, type BlockContext, type Popup } from "./Blocks"
 import type { Emojis } from "./emoji"
+import { Ending, Near } from "./Ending"
 import { imageSources } from "./images"
 import { Icon, NetworkIcon, Seal } from "./marks"
 import { useMotion } from "./motion"
@@ -196,7 +197,7 @@ export function Canvas({
       )}
       <div id="stage" className={onClickCapture && "inspect"} onClickCapture={onClickCapture}>
         {page.template === "inks" && <TwoInks ink={variant.ink} paper={variant.paper} />}
-        <main className="spread" id="top">
+        <main className="spread" id="top" tabIndex={-1}>
           {page.template === "garden" && (
             <aside className="art paper">
               <Cover page={page} sizes="(max-width: 675px) 100vw, 42vw" />
@@ -269,7 +270,17 @@ export function PageView({
         {...(framed && { framed })}
         {...(onSelect && { onClickCapture: select })}
         overlay={
-          <Viewer page={page} popup={popup} open={isOpen} close={() => setOpen(false)} trigger={trigger} word={word} />
+          <>
+            {page.ending === "near" && <Near word={word} />}
+            <Viewer
+              page={page}
+              popup={popup}
+              open={isOpen}
+              close={() => setOpen(false)}
+              trigger={trigger}
+              word={word}
+            />
+          </>
         }
       >
         {page.template === "market" && <div className="awning" aria-hidden="true" />}
@@ -304,12 +315,7 @@ export function PageView({
         {page.template === "inks" && <Cover page={page} sizes={wide} />}
         <div className="flow">
           {flow.map(draw)}
-          <footer>
-            <a className="back" href="#top">
-              {word.top}
-              <Icon name="up" />
-            </a>
-          </footer>
+          <Ending page={page} word={word} frame={framing(page.picture)} />
         </div>
       </Canvas>
     </EmojiContext>

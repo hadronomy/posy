@@ -33,7 +33,7 @@
   letter-spacing: -0.01em;
   -webkit-font-smoothing: antialiased;
 }
-:is(.toolbar, .desktopPanel, .mobilePanel, .confirm, .tray) svg {
+:is(.toolbar, .desktopPanel, .mobilePanel, .confirm, .tray) svg:not(.sample *) {
   width: 18px;
   height: 18px;
   stroke-width: 1.75;
@@ -739,7 +739,7 @@
 .looksGrid img {
   aspect-ratio: 1.95;
 }
-.looksGrid span {
+.looksGrid button > span {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -762,17 +762,55 @@
 :is(.looksGrid, .artGrid) [aria-pressed="true"] {
   box-shadow: 0 0 0 2px var(--focus);
 }
-:is(.looksGrid, .tones, .artGrid) button svg {
+:is(.looksGrid button > span > svg, :is(.tones, .artGrid) button svg) {
   color: var(--focus);
   transition:
     opacity 160ms ease,
     transform 240ms var(--ease);
 }
 @starting-style {
-  :is(.looksGrid, .tones, .artGrid) button svg {
+  :is(.looksGrid button > span > svg, :is(.tones, .artGrid) button svg) {
     opacity: 0;
     transform: scale(0.7);
   }
+}
+/* A small piece of the page. The colors come from it, and the sizes are for this place. */
+.endings .sample {
+  display: grid;
+  place-content: center;
+  height: 84px;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 7px;
+  background: var(--paper);
+  color: var(--ink);
+  letter-spacing: normal;
+}
+.endings .sample.sky {
+  background: var(--mount);
+}
+.endings .sample :is(.figure, .face) {
+  zoom: 0.76;
+}
+.endings .sample .face img {
+  aspect-ratio: auto;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  outline: 0;
+}
+.endings .sample .closing {
+  font-size: 58px;
+}
+.endings .sample.sky .closing {
+  padding: 0 14px 4px;
+  border-radius: 12px;
+  background: var(--paper);
+}
+.endings .sample .near {
+  position: relative;
+  inset: auto;
+  zoom: 0.8;
 }
 .palette {
   display: flex;

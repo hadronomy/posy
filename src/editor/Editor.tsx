@@ -37,19 +37,12 @@ import { useHistory } from "./history"
 import { Inspector } from "./Inspector"
 import { Morph } from "./Morph"
 import { problemOf, type Problem } from "./problem"
+import { reveal } from "./reveal"
 import { Tool } from "./Tool"
 import { useNarrow } from "./Tray"
 
 /** What the editor asks before it drops the work of a person. */
 type Question = { readonly kind: "discard" } | { readonly kind: "newer"; readonly newer: Published }
-
-const reveal = (id: string) => {
-  const stage = document.getElementById("stage")
-  const part = stage?.querySelector(`[data-part="${CSS.escape(id)}"]`)
-  if (!stage || !part) return
-  const top = part.getBoundingClientRect().top - stage.getBoundingClientRect().top + stage.scrollTop - 40
-  stage.scrollTo({ top: Math.max(0, top) })
-}
 
 export function Editor({ published, person }: { published: Published | null; person: string }) {
   const narrow = useNarrow()
@@ -91,7 +84,7 @@ export function Editor({ published, person }: { published: Published | null; per
   )
   const open = (id: string, item?: string, move = true) => {
     setPanel({ id, item })
-    if (move) requestAnimationFrame(() => reveal(id))
+    if (move) requestAnimationFrame(() => reveal(`[data-part="${CSS.escape(id)}"]`))
   }
   const ask = (next: Question) => {
     setQuestion(next)

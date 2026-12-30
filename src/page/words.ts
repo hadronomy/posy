@@ -4,7 +4,7 @@ const es = {
   social: "Redes sociales",
   sections: "Secciones",
   email: "Correo",
-  top: "Subir",
+  top: "Volver arriba",
   close: "Cerrar",
   previous: "Imagen anterior",
   next: "Imagen siguiente",

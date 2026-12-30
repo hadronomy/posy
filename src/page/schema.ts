@@ -158,6 +158,8 @@ export const Page = z
     variant: z.number().int().min(0).max(2),
     headings: z.enum(["template", "plain"]),
     language: z.enum(["es", "en"]),
+    /** What sends a visitor back to the top. Without it, the object of the template does. */
+    ending: z.enum(["portrait", "name", "near"]).optional(),
     /** Takes the place of the artwork of the template. */
     cover: ImageRef.optional(),
     name: text(limits.name).min(1, "Escribe tu nombre."),

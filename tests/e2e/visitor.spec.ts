@@ -91,6 +91,91 @@ test("nothing moves for a person who asks for less motion", async ({ app, page }
   await expect(page.locator("[data-play]")).toHaveCount(0)
 })
 
+const top = () => document.documentElement.scrollTop
+const toEnd = () => scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" })
+
+for (const ending of [undefined, "portrait", "name"] as const)
+  test(`the end of the page goes back to the top: ${ending ?? "object"}`, async ({ app, page }) => {
+    await page.setViewportSize({ width: 390, height: 780 })
+    await app.put({ ...examples.personal.page, ending })
+    await page.goto("/")
+    await page.evaluate(toEnd)
+    await page.locator(".ending").click()
+    await expect.poll(() => page.evaluate(top)).toBe(0)
+    await expect(page.locator("#top")).toBeFocused()
+    await expect(page.locator(".flight")).toHaveCount(0)
+    await expect(page.locator("header h1")).toHaveCSS("opacity", "1")
+    await expect(page.locator("header :is(.crop, .avatar)").first()).toBeVisible()
+    // Everything that flew is back at the end of the page.
+    await page.evaluate(toEnd)
+    for (const part of await page.locator(".ending :is(.figure, .face, .closing)").all())
+      await expect(part).toBeVisible()
+  })
+
+test("a long name at the end stays in the page", async ({ app, page }) => {
+  for (const template of templateIds) {
+    await app.put({
+      ...examples.shop.page,
+      name: "Asociación de Vecinos y Amigos del Barranco",
+      template,
+      ending: "name",
+    })
+    await page.goto("/")
+    await page.evaluate(() => document.fonts.ready.then(() => undefined))
+    for (const width of [320, 820, 1280]) {
+      await page.setViewportSize({ width, height: 780 })
+      const [name, room] = await Promise.all(
+        [".closing", ".ending"].map((part) => page.locator(part).evaluate((e) => e.getBoundingClientRect().width)),
+      )
+      const part = (name ?? 0) / (room ?? 1)
+      expect(part, `${template} at ${width}`).toBeLessThanOrEqual(1)
+      expect(part, `${template} at ${width}`).toBeGreaterThan(0.5)
+    }
+  }
+})
+
+test("a scroll stops the way to the top", async ({ app, page }) => {
+  await page.setViewportSize({ width: 390, height: 780 })
+  await app.put(examples.personal.page)
+  await page.goto("/")
+  await page.evaluate(toEnd)
+  const end = await page.evaluate(top)
+  await page.locator(".ending").click()
+  await page.waitForFunction((from) => scrollY > 100 && scrollY < from - 20, end)
+  await page.mouse.wheel(0, 40)
+  await expect(page.locator(".flight")).toHaveCount(0)
+  expect(await page.evaluate(top)).toBeGreaterThan(0)
+  await expect(page.locator(".ending .figure")).toBeVisible()
+})
+
+test("the way to the top is one step for a person who asks for less motion", async ({ app, page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await app.put(examples.shop.page)
+  await page.goto("/")
+  await page.evaluate(toEnd)
+  await page.locator(".ending").click()
+  expect(await page.locator(".flight").count()).toBe(0)
+  await expect.poll(() => page.evaluate(top)).toBe(0)
+})
+
+test("the near button comes on the way up only", async ({ app, page }) => {
+  await page.setViewportSize({ width: 390, height: 640 })
+  await app.put({ ...examples.shop.page, ending: "near" })
+  await page.goto("/")
+  const near = page.locator(".near")
+  const move = (by: number) => page.evaluate((y) => scrollBy({ top: y, behavior: "instant" }), by)
+  await move(700)
+  await expect(near).toBeHidden()
+  await move(-60)
+  await expect(near).toBeVisible()
+  await move(60)
+  await expect(near).toBeHidden()
+  await move(-60)
+  await near.click()
+  await expect.poll(() => page.evaluate(top)).toBe(0)
+  await expect(near).toBeHidden()
+})
+
 for (const template of templateIds)
   test(`${template} leaves no gap around the picture of a featured block`, async ({ app, page }) => {
     const [first] = structuredClone(examples.shop.page).blocks

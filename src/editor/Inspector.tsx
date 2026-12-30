@@ -24,6 +24,7 @@ import { colors } from "@/page/PageView"
 import { limits, networkIds, networks, type Block, type ListBlock, type Page } from "@/page/schema"
 import { templateIds, templates, variantOf } from "@/page/templates"
 
+import { EndingPicker } from "./EndingPicker"
 import { Field, LinkField } from "./Field"
 import { blockSpecs, itemSpecs, summary, type FieldSpec } from "./fields"
 import { ImageField } from "./ImageField"
@@ -356,6 +357,7 @@ function Design({ page, change }: InspectorProps) {
           />
         </>
       )}
+      <EndingPicker page={page} change={change} />
       <h3>Títulos de sección</h3>
       <Options
         label="Títulos de sección"

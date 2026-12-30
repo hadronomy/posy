@@ -7,6 +7,7 @@ import { fromDocument, toDocument } from "@/editor/writer/document"
 import { artworkIds } from "@/page/art"
 import films from "@/page/emoji-films.json"
 import { emojisOf } from "@/page/emoji"
+import { endingOf, linesOf } from "@/page/Ending"
 import { examples } from "@/page/examples"
 import { imageUrl, widths } from "@/page/images"
 import { isLink, shortOf, toLink, toProfile } from "@/page/links"
@@ -16,6 +17,22 @@ import { Page } from "@/page/schema"
 describe("page", () => {
   it.each(Object.entries(examples))("accepts the example %s without a change", (_, { page }) => {
     expect(Page.parse(page)).toEqual(page)
+  })
+
+  it("needs a picture to end with the portrait", () => {
+    const page = { ...examples.personal.page, ending: "portrait" as const }
+    expect(endingOf(page)).toBe("portrait")
+    expect(endingOf({ ...page, picture: { ...page.picture, image: "" } })).toBeUndefined()
+  })
+
+  it.each([
+    ["Nora", ["Nora"]],
+    ["Casa Mora", ["Casa Mora"]],
+    ["La Panadería de Santa Úrsula", ["La Panadería", "de Santa Úrsula"]],
+    ["Asociación de Vecinos y Amigos del Barranco", ["Asociación de", "Vecinos y Amigos", "del Barranco"]],
+    ["Electroencefalografista", ["Electroencefalografista"]],
+  ])("divides the name %s in lines that stay large", (name, lines) => {
+    expect(linesOf(name)).toEqual(lines)
   })
 
   it.each(["https://example.com/a", "http://example.com", "mailto:a@example.com", "tel:+34 822 17 43 97"])(

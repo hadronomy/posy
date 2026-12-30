@@ -135,6 +135,24 @@ test("a long text has formats, a link and an emoji, and one undo removes the vis
   expect(published).toMatch(/<meta name="description" content="Pan de masa madre [^"*[]+"/)
 })
 
+test("the end of the page has four forms, and the trial goes to the top", async ({ app, page }) => {
+  await app.put(examples.shop.page)
+  await signIn(page)
+  await page.locator("#stage footer").click()
+  const endings = page.locator(".endings")
+  await expect(endings.getByRole("button", { name: /^Objeto/ })).toHaveAttribute("aria-pressed", "true")
+  await expect(endings.getByRole("button")).toHaveCount(4)
+  await endings.getByRole("button", { name: /^Nombre/ }).click()
+  await expect(page.locator("#stage .closing")).toHaveText("Casa Mora")
+
+  await page.getByRole("button", { name: "Probar" }).click()
+  const stage = page.locator("#stage")
+  await stage.evaluate((element) => element.scrollTo({ top: element.scrollHeight, behavior: "instant" }))
+  await page.locator("#stage .ending").click()
+  await expect.poll(() => stage.evaluate((element) => element.scrollTop)).toBe(0)
+  await expect(page.locator(".flight")).toHaveCount(0)
+})
+
 test("a network takes the name of an account", async ({ page }) => {
   await signIn(page)
   await page.getByRole("button", { name: /^Redes sociales/ }).click()
