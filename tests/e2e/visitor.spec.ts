@@ -173,7 +173,14 @@ test("the near button comes on the way up only", async ({ app, page }) => {
   await app.put({ ...examples.shop.page, ending: "near" })
   await page.goto("/")
   const near = page.locator(".near")
-  const move = (by: number) => page.evaluate((y) => scrollBy({ top: y, behavior: "instant" }), by)
+  // Two scrolls in one frame are one movement for the page.
+  const move = (by: number) =>
+    page.evaluate(async (y) => {
+      scrollBy({ top: y, behavior: "instant" })
+      for (let frame = 0; frame < 2; frame++) await new Promise(requestAnimationFrame)
+    }, by)
+  // The ring gets its style when the button starts to listen.
+  await expect(near.locator("circle")).toHaveAttribute("style", /dashoffset/)
   await move(700)
   await expect(near).toBeHidden()
   await move(-60)
