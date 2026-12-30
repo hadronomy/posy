@@ -219,6 +219,12 @@
 }
 
 @container (max-width:320px) {
+  .pictures[data-look="list"] .project {
+    gap: 12px;
+  }
+  .pictures[data-look="list"] .thumb {
+    width: 74px;
+  }
   .pictures:is([data-look="prints"], [data-look="window"]) .project {
     gap: 15px;
     padding-inline: 10px 4px;
