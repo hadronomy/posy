@@ -139,10 +139,19 @@ test("a scroll stops the way to the top", async ({ app, page }) => {
   await app.put(examples.personal.page)
   await page.goto("/")
   await page.evaluate(toEnd)
-  const end = await page.evaluate(top)
+  // The page itself sends the scroll at half of the way. A message from the test can come after the end on a slow computer.
+  const half = await page.evaluate(() => {
+    const middle = scrollY / 2
+    const look = () => {
+      if (scrollY > middle) return
+      removeEventListener("scroll", look)
+      dispatchEvent(new WheelEvent("wheel"))
+    }
+    addEventListener("scroll", look)
+    return middle
+  })
   await page.locator(".ending").click()
-  await page.waitForFunction((from) => scrollY > 100 && scrollY < from - 20, end)
-  await page.mouse.wheel(0, 40)
+  await page.waitForFunction((middle) => scrollY <= middle, half)
   await expect(page.locator(".flight")).toHaveCount(0)
   expect(await page.evaluate(top)).toBeGreaterThan(0)
   await expect(page.locator(".ending .figure")).toBeVisible()
